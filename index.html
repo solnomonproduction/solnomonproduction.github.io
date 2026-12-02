@@ -534,53 +534,29 @@ dialog[open]::backdrop { opacity: 1; }
   .hero { padding: 22px; border-radius: 28px; }
   .stat { padding: 6px 10px; }
   .stat-label { font-size: 12.5px; }
-  .nfc-gate-card { padding: 22px 18px; }
 }
 
 /* =========================================================
-   AUTH & NFC GATE: หน้าล็อกอิน และหน้ายืนยันเปิด NFC บนมือถือ
+   AUTH & SECURITY UI: หน้าล็อกอิน และแถบแจ้งสถานะ NFC แบบไม่บล็อกหน้าจอ
    ========================================================= */
 body[data-view="auth"] .app,
-body[data-view="auth"] .tabbar,
-body[data-view="nfc"] .app,
-body[data-view="nfc"] .tabbar { display: none !important; }
+body[data-view="auth"] .tabbar { display: none !important; }
 
-#nfcGate { position: relative; z-index: 1; min-height: 100dvh; }
-.nfc-gate-wrap { display: flex; flex-direction: column; min-height: 100dvh; }
-.nfc-gate-top {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 16px clamp(16px, 3vw, 32px); border-bottom: 1px solid var(--line);
-  background: color-mix(in oklab, var(--bg) 80%, transparent); backdrop-filter: blur(16px);
+.nfc-inline-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 12px 16px; border-radius: 18px; text-align: left;
+  background: color-mix(in oklab, var(--accent) 11%, var(--surface-2));
+  border: 1px solid color-mix(in oklab, var(--accent) 30%, transparent);
 }
-.nfc-gate-center { flex: 1; display: grid; place-items: center; padding: 24px 16px 40px; }
-.nfc-gate-card {
-  width: min(100%, 480px); display: grid; gap: 20px; padding: 28px;
-  border-radius: var(--r-xl); background: var(--surface); border: 1px solid var(--line);
-  box-shadow: var(--shadow); text-align: center;
+.nfc-inline-bar p { font-size: 13.5px; color: var(--text-2); line-height: 1.45; }
+.nfc-inline-bar b { color: var(--text); font-weight: 600; }
+
+.sec-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.sec-log-item {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center;
+  padding: 10px 0; border-top: 1px solid var(--line); font-size: 13px;
 }
-.nfc-gate-pulse { position: relative; width: 136px; height: 136px; margin: 0 auto; display: grid; place-items: center; }
-.nfc-gate-pulse .ring-w { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--bad); opacity: 0; animation: ripple 3.2s var(--ease) infinite; }
-.nfc-gate-pulse .ring-w:nth-child(2) { animation-delay: 1.05s; }
-.nfc-gate-pulse .ring-w:nth-child(3) { animation-delay: 2.1s; }
-.nfc-gate-pulse .core {
-  position: relative; z-index: 1; width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center;
-  background: color-mix(in oklab, var(--bad) 16%, var(--surface-2)); color: var(--bad-ink);
-  border: 1px solid color-mix(in oklab, var(--bad) 36%, transparent);
-}
-.nfc-gate-pulse .core svg { width: 34px; height: 34px; }
-.nfc-gate-card h1 { font-size: clamp(21px, 3vw, 25px); font-weight: 700; letter-spacing: -.02em; line-height: 1.3; }
-.nfc-gate-card .lead { margin-top: 6px; font-size: 14px; color: var(--text-2); line-height: 1.55; }
-.nfc-gate-card .notice { text-align: left; }
-.nfc-steps {
-  display: grid; gap: 10px; text-align: left; padding: 14px 16px;
-  border-radius: 18px; background: var(--surface-2); border: 1px solid var(--line);
-}
-.nfc-steps li { display: flex; align-items: flex-start; gap: 10px; font-size: 13.5px; color: var(--text-2); line-height: 1.45; }
-.nfc-steps li b {
-  width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none;
-  font-size: 12px; font-weight: 700; background: color-mix(in oklab, var(--accent) 18%, transparent); color: var(--accent); margin-top: 1px;
-}
-.nfc-gate-actions { display: grid; gap: 10px; }
+.sec-log-item:first-child { border-top: 0; padding-top: 0; }
 
 #auth { position: relative; z-index: 1; min-height: 100dvh; }
 .auth-wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: 100dvh; }
@@ -658,6 +634,7 @@ html[data-theme="light"] .avatar { --av-l: .42; }
 .perm-mini { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .perm-mini span { padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 500; color: var(--text-2); background: var(--surface-2); border: 1px solid var(--line); }
 @media (max-width: 640px) { .urow { grid-template-columns: 44px minmax(0, 1fr); } .urow .uacts { grid-column: 1 / -1; } .urow .uacts .btn { flex: 1; } }
+@media (max-width: 520px) { .sec-log-item { grid-template-columns: auto minmax(0, 1fr); } .sec-log-item > :last-child { grid-column: 1 / -1; } }
 .role-item { padding: 14px 0; border-top: 1px solid var(--line); }
 .roles > .role-item:first-child { border-top: 0; padding-top: 0; }
 .role-item b { font-size: 14.5px; font-weight: 600; }
@@ -705,25 +682,6 @@ html[data-theme="light"] .avatar { --av-l: .42; }
   </div>
 </div>
 
-<!-- หน้ายืนยันอนุญาตเปิดใช้งาน NFC บนมือถือ (บังคับก่อนเข้าใช้ระบบ) -->
-<div id="nfcGate" hidden>
-  <div class="nfc-gate-wrap">
-    <header class="nfc-gate-top">
-      <div class="brand" style="padding:0">
-        <div class="brand-mark"><span data-icon="nfc"></span></div>
-        <div><b>StagePulse</b><small>คลังแสง สี เสียง</small></div>
-      </div>
-      <div class="row">
-        <button class="btn btn-icon btn-ghost" id="nfcGateTheme" onclick="toggleTheme()" aria-label="สลับธีมสว่างหรือมืด"></button>
-        <button class="btn btn-sm btn-ghost" onclick="logout()"><span data-icon="logout"></span>ออกจากระบบ</button>
-      </div>
-    </header>
-    <main class="nfc-gate-center">
-      <section class="nfc-gate-card" id="nfcGateCard" aria-live="polite"></section>
-    </main>
-  </div>
-</div>
-
 <div class="app">
   <aside class="sidebar">
     <div class="brand">
@@ -742,6 +700,7 @@ html[data-theme="light"] .avatar { --av-l: .42; }
         <p id="pageSub" class="truncate"></p>
       </div>
       <div class="top-actions">
+        <button class="btn btn-icon btn-ghost" id="privacyBtn" onclick="togglePrivacyMask()" aria-label="เปิดหรือปิดโหมดซ่อนข้อมูลสำคัญ" title="ซ่อนข้อมูลสำคัญ (Privacy Mode)"></button>
         <button class="btn btn-icon btn-ghost" id="soundBtn" onclick="toggleSound()" aria-label="เปิดหรือปิดเสียงเตือน"></button>
         <button class="btn btn-icon btn-ghost" id="themeBtn" onclick="toggleTheme()" aria-label="สลับธีมสว่างหรือมืด"></button>
         <button class="btn btn-primary desk-only" id="topScan" onclick="goTo('scan')"><span data-icon="scan"></span>สแกน NFC</button>
@@ -894,7 +853,7 @@ html[data-theme="light"] .avatar { --av-l: .42; }
           <div class="pw-row">
             <div class="pw">
               <input class="input mono" id="usPass" type="password" autocomplete="new-password" oninput="meter(this)">
-              <button type="button" class="pw-btn" onclick="togglePw('usPass', this)" aria-label="แสดงรหัสผ่าน" aria-pressed="false"><span data-icon="eye"></span></button>
+              <button type="button" class="pw-btn" onclick="togglePw('usPass')" aria-label="แสดงรหัสผ่าน" aria-pressed="false"><span data-icon="eye"></span></button>
             </div>
             <button type="button" class="btn" onclick="genPass()"><span data-icon="refresh"></span>สุ่มรหัส</button>
           </div>
@@ -934,14 +893,29 @@ html[data-theme="light"] .avatar { --av-l: .42; }
     </div>
     <div class="dlg-body">
       <p class="notice t-warn" id="pwNote" hidden><span data-icon="info"></span><span>เจ้าของระบบตั้งรหัสผ่านชั่วคราวให้คุณ ตั้งรหัสผ่านใหม่ของคุณเองก่อนเริ่มใช้งาน</span></p>
-      <div class="field"><label for="pwCur">รหัสผ่านปัจจุบัน</label><input class="input" id="pwCur" type="password" autocomplete="current-password"></div>
+      <div class="field">
+        <label for="pwCur">รหัสผ่านปัจจุบัน</label>
+        <div class="pw">
+          <input class="input" id="pwCur" type="password" autocomplete="current-password">
+          <button type="button" class="pw-btn" onclick="togglePw('pwCur')" aria-label="แสดงรหัสผ่าน" aria-pressed="false"><span data-icon="eye"></span></button>
+        </div>
+      </div>
       <div class="field">
         <label for="pwNew">รหัสผ่านใหม่</label>
-        <input class="input" id="pwNew" type="password" autocomplete="new-password" oninput="meter(this)">
+        <div class="pw">
+          <input class="input" id="pwNew" type="password" autocomplete="new-password" oninput="meter(this)">
+          <button type="button" class="pw-btn" onclick="togglePw('pwNew')" aria-label="แสดงรหัสผ่าน" aria-pressed="false"><span data-icon="eye"></span></button>
+        </div>
         <div class="strength" data-s="0" aria-hidden="true"><i></i><i></i><i></i><i></i><span></span></div>
         <p class="hint">อย่างน้อย 8 ตัวอักษร ยิ่งยาวและผสมตัวเลขยิ่งดี</p>
       </div>
-      <div class="field"><label for="pwNew2">พิมพ์รหัสผ่านใหม่อีกครั้ง</label><input class="input" id="pwNew2" type="password" autocomplete="new-password"></div>
+      <div class="field">
+        <label for="pwNew2">พิมพ์รหัสผ่านใหม่อีกครั้ง</label>
+        <div class="pw">
+          <input class="input" id="pwNew2" type="password" autocomplete="new-password">
+          <button type="button" class="pw-btn" onclick="togglePw('pwNew2')" aria-label="แสดงรหัสผ่าน" aria-pressed="false"><span data-icon="eye"></span></button>
+        </div>
+      </div>
       <p class="form-error" id="pwErr" role="alert" hidden></p>
     </div>
     <div class="dlg-foot">
@@ -1012,9 +986,227 @@ const ICONS = {
   plug: '<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
   pin: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
   user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
-  keyboard: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01"/><path d="M10 8h.01"/><path d="M14 8h.01"/><path d="M18 8h.01"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/><path d="M7 16h10"/>'
+  keyboard: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01"/><path d="M10 8h.01"/><path d="M14 8h.01"/><path d="M18 8h.01"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/><path d="M7 16h10"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  shieldCheck: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>'
 };
 function svg(name) { return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`; }
+
+/* =========================================================
+   1a. ระบบรักษาความปลอดภัยทางไซเบอร์ (AES-256 Vault, Anti-XSS, Session Binding, Idle Lock)
+   ========================================================= */
+const hasCrypto = !!(window.crypto && crypto.subtle);
+const te = new TextEncoder();
+const td = new TextDecoder();
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+const VaultCrypto = {
+  key: null,
+  cache: { local: {}, session: {} },
+  encryptedKeys: ['sp-users', 'sp-session', 'sp-sec-logs', 'sp-fails', 'sp-inv'],
+
+  async init() {
+    let ls = null, ss = null;
+    try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); ls = localStorage; } catch (e) {}
+    try { sessionStorage.setItem('__t', '1'); sessionStorage.removeItem('__t'); ss = sessionStorage; } catch (e) {}
+
+    if (hasCrypto && ls) {
+      try {
+        let rawKey = ls.getItem('sp-vk');
+        if (!rawKey) {
+          const rnd = crypto.getRandomValues(new Uint8Array(32));
+          rawKey = b64(rnd);
+          ls.setItem('sp-vk', rawKey);
+        }
+        this.key = await crypto.subtle.importKey('raw', unb64(rawKey), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+      } catch (e) {
+        this.key = null;
+      }
+    }
+
+    // โหลดและถอดรหัสข้อมูลลงหน่วยความจำล่วงหน้า
+    for (const k of this.encryptedKeys) {
+      await this.hydrateKey(k, 'local', ls);
+      await this.hydrateKey(k, 'session', ss);
+    }
+  },
+
+  async hydrateKey(k, areaName, storageObj) {
+    if (!storageObj) return;
+    try {
+      const raw = storageObj.getItem(k);
+      if (raw == null) {
+        delete this.cache[areaName][k];
+        return;
+      }
+      if (raw.startsWith('ENC:v1:')) {
+        if (!this.key) return;
+        const parts = raw.split(':');
+        if (parts.length !== 4) return;
+        const iv = unb64(parts[2]);
+        const ct = unb64(parts[3]);
+        const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, this.key, ct);
+        this.cache[areaName][k] = JSON.parse(td.decode(pt));
+      } else {
+        const parsed = JSON.parse(raw);
+        this.cache[areaName][k] = parsed;
+        await this.persistEncrypted(k, parsed, areaName);
+      }
+    } catch (e) {
+      delete this.cache[areaName][k];
+    }
+  },
+
+  async persistEncrypted(k, val, areaName) {
+    const storageObj = areaName === 'session' ? window.sessionStorage : window.localStorage;
+    if (!storageObj) return;
+    try {
+      if (this.key) {
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, this.key, te.encode(JSON.stringify(val)));
+        storageObj.setItem(k, `ENC:v1:${b64(iv)}:${b64(ct)}`);
+      } else {
+        storageObj.setItem(k, JSON.stringify(val));
+      }
+    } catch (e) {}
+  }
+};
+
+const Store = (() => {
+  let ls = null, ss = null;
+  try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); ls = localStorage; } catch (e) {}
+  try { sessionStorage.setItem('__t', '1'); sessionStorage.removeItem('__t'); ss = sessionStorage; } catch (e) {}
+  const mem = {};
+  const area = a => (a === 'session' ? ss : ls);
+  return {
+    persistent: !!ls,
+    get(k, a = 'local') {
+      if (VaultCrypto.encryptedKeys.includes(k)) {
+        return Object.prototype.hasOwnProperty.call(VaultCrypto.cache[a], k) ? VaultCrypto.cache[a][k] : null;
+      }
+      try { const s = area(a), v = s ? s.getItem(k) : mem[a + k]; return v == null ? null : JSON.parse(v); } catch (e) { return null; }
+    },
+    set(k, v, a = 'local') {
+      if (VaultCrypto.encryptedKeys.includes(k)) {
+        VaultCrypto.cache[a][k] = v;
+        VaultCrypto.persistEncrypted(k, v, a);
+        return;
+      }
+      const s = area(a), j = JSON.stringify(v);
+      try { if (s) s.setItem(k, j); else mem[a + k] = j; } catch (e) { mem[a + k] = j; }
+    },
+    del(k, a = 'local') {
+      delete VaultCrypto.cache[a][k];
+      delete mem[a + k];
+      const s = area(a);
+      try { if (s) s.removeItem(k); } catch (e) {}
+    }
+  };
+})();
+
+const Security = {
+  logs: [],
+  idleMinutes: 15,
+  lastActivity: Date.now(),
+  idleWarned: false,
+
+  load() {
+    const saved = Store.get('sp-sec-logs');
+    this.logs = Array.isArray(saved) ? saved : [];
+    const cfg = Store.get('sp-sec-cfg');
+    if (cfg && typeof cfg.idleMinutes === 'number') this.idleMinutes = cfg.idleMinutes;
+  },
+
+  save() {
+    Store.set('sp-sec-logs', this.logs.slice(0, 80));
+  },
+
+  log(level, title, detail = '', actor = '') {
+    const who = actor || ((typeof Auth !== 'undefined' && Auth.user()) ? Auth.user().username : 'ระบบ');
+    this.logs.unshift({
+      id: 'SEC-' + Date.now().toString(36).toUpperCase(),
+      time: nowLabel(),
+      level,
+      title,
+      detail,
+      actor: who
+    });
+    if (this.logs.length > 80) this.logs.length = 80;
+    this.save();
+  },
+
+  // สร้างลายนิ้วมืออุปกรณ์แบบไม่ระบุตัวตน เพื่อผูกเซสชันป้องกันการขโมย Token ข้ามเครื่อง
+  deviceFingerprint() {
+    const raw = [
+      navigator.userAgent || '',
+      navigator.language || '',
+      navigator.platform || '',
+      String(navigator.hardwareConcurrency || ''),
+      String(screen.colorDepth || '')
+    ].join('|');
+    let h = 2166136261;
+    for (let i = 0; i < raw.length; i++) {
+      h ^= raw.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16).padStart(8, '0');
+  },
+
+  // ตรวจสอบและกรองข้อมูลจากแท็ก NFC ป้องกันการฝังโค้ดอันตราย (NFC Payload Injection / XSS)
+  sanitizeNfcPayload(raw) {
+    const str = String(raw || '').trim();
+    if (!str) return '';
+    if (str.length > 64 || /[<>"'`;]|javascript:|data:|on\w+=/i.test(str)) {
+      this.log('danger', 'บล็อกข้อมูลแท็ก NFC ต้องสงสัย', `ตรวจพบอักขระหรือสคริปต์ผิดปกติในแท็ก (${str.slice(0, 24)}...)`);
+      return null;
+    }
+    return str.replace(/[^a-zA-Z0-9:._-]/g, '');
+  },
+
+  setIdleMinutes(mins) {
+    this.idleMinutes = Math.max(0, parseInt(mins, 10) || 0);
+    Store.set('sp-sec-cfg', { idleMinutes: this.idleMinutes });
+    this.touch();
+    this.log('info', 'ปรับเวลาล็อกหน้าจออัตโนมัติ', this.idleMinutes ? `ล็อกเมื่อไม่ใช้งาน ${this.idleMinutes} นาที` : 'ปิดการล็อกอัตโนมัติ');
+  },
+
+  touch() {
+    this.lastActivity = Date.now();
+    this.idleWarned = false;
+  },
+
+  checkIdle() {
+    if (!this.idleMinutes || !Auth.user()) return;
+    const idleMs = Date.now() - this.lastActivity;
+    const limitMs = this.idleMinutes * 60 * 1000;
+    if (idleMs >= limitMs) {
+      this.log('warn', 'ล็อกระบบอัตโนมัติ (ไม่มีการใช้งาน)', `ไม่มีการใช้งานเกิน ${this.idleMinutes} นาที`);
+      logout(true);
+      toast('ล็อกระบบอัตโนมัติเพื่อความปลอดภัย', 'info', `ไม่มีการใช้งานเกิน ${this.idleMinutes} นาที กรุณาเข้าสู่ระบบใหม่`);
+    } else if (idleMs >= limitMs - 30000 && !this.idleWarned && limitMs > 60000) {
+      this.idleWarned = true;
+      toast('ระบบจะล็อกอัตโนมัติใน 30 วินาที', 'info', 'แตะหน้าจอเพื่อใช้งานต่อ');
+    }
+  },
+
+  async emergencyWipe() {
+    if (!needOwner()) return;
+    this.log('danger', 'ล้างข้อมูลความปลอดภัยฉุกเฉิน', 'เจ้าของระบบสั่งล้างข้อมูลในเครื่อง');
+    ['sp-users', 'sp-session', 'sp-sec-logs', 'sp-fails', 'sp-vk', 'sp-sec-cfg', 'sp-inv'].forEach(k => {
+      try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) {}
+    });
+    VaultCrypto.cache = { local: {}, session: {} };
+    VaultCrypto.key = null;
+    await VaultCrypto.init();
+    Auth.users = [];
+    this.logs = [];
+    resetInventoryDefaults();
+    stopNfc();
+    enterAuth();
+    toast('ล้างข้อมูลทั้งหมดเรียบร้อยแล้ว', 'info', 'ตั้งค่าบัญชีเจ้าของใหม่เพื่อเริ่มใช้งาน');
+  }
+};
 
 /* =========================================================
    1b. บัญชีผู้ใช้ และสิทธิ์
@@ -1036,35 +1228,10 @@ const ROLES = {
 };
 const roleLabel = u => (ROLES[u.role] || ROLES.custom).label;
 
-const Store = (() => {
-  let ls = null, ss = null;
-  try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); ls = localStorage; } catch (e) {}
-  try { sessionStorage.setItem('__t', '1'); sessionStorage.removeItem('__t'); ss = sessionStorage; } catch (e) {}
-  const mem = {};
-  const area = a => (a === 'session' ? ss : ls);
-  return {
-    persistent: !!ls,
-    get(k, a = 'local') {
-      try { const s = area(a), v = s ? s.getItem(k) : mem[a + k]; return v == null ? null : JSON.parse(v); } catch (e) { return null; }
-    },
-    set(k, v, a = 'local') {
-      const j = JSON.stringify(v), s = area(a);
-      try { if (s) s.setItem(k, j); else mem[a + k] = j; } catch (e) { mem[a + k] = j; }
-    },
-    del(k, a = 'local') {
-      const s = area(a); delete mem[a + k];
-      try { if (s) s.removeItem(k); } catch (e) {}
-    }
-  };
-})();
-
-const hasCrypto = !!(window.crypto && crypto.subtle);
 const PBKDF2_ITER = 210000;
 const PW_MIN = 8;
 const WEAK_PW = ['12345678', '123456789', '1234567890', 'password', 'password1', '11111111', 'qwertyui', 'abcd1234', 'iloveyou'];
-const te = new TextEncoder();
-const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
-const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const DUMMY_SALT = b64(new Uint8Array(16));
 
 function fallbackDigest(str) {
   let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
@@ -1093,39 +1260,74 @@ function safeEq(a, b) {
   let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
 }
-const DUMMY_SALT = b64(new Uint8Array(16));
 
 function checkUsername(u) {
-  return /^[a-z0-9._-]{3,24}$/.test(u) ? '' : 'ชื่อผู้ใช้ใช้ได้เฉพาะ a-z ตัวเลข จุด ขีดกลาง และขีดล่าง ความยาว 3 ถึง 24 ตัว';
-}
-function checkPassword(pw, username) {
-  if (pw.length < PW_MIN) return `รหัสผ่านต้องยาวอย่างน้อย ${PW_MIN} ตัวอักษร`;
-  if (WEAK_PW.includes(pw.toLowerCase())) return 'รหัสผ่านนี้เดาง่ายเกินไป ลองใช้คำหรือตัวเลขที่ไม่ซ้ำใคร';
-  if (username && username.length >= 4 && pw.toLowerCase().includes(username.toLowerCase())) return 'รหัสผ่านต้องไม่มีชื่อผู้ใช้อยู่ในนั้น';
+  const s = String(u || '').trim();
+  if (!s) return 'กรอกชื่อผู้ใช้';
+  if (s.length < 3 || s.length > 24) return 'ชื่อผู้ใช้ต้องยาว 3 ถึง 24 ตัวอักษร';
+  if (!/^[a-z0-9._-]+$/.test(s)) return 'ชื่อผู้ใช้ใช้ได้เฉพาะ a-z ตัวเลข จุด (.) ขีดกลาง (-) หรือขีดล่าง (_)';
   return '';
 }
 function pwScore(pw) {
-  let s = 0;
-  if (pw.length >= 8) s++;
-  if (pw.length >= 12) s++;
-  if (/[a-zA-Z]/.test(pw) && /\d/.test(pw)) s++;
-  if (/[^a-zA-Z0-9]/.test(pw) || (/[a-z]/.test(pw) && /[A-Z]/.test(pw))) s++;
-  return s;
+  const s = String(pw || '');
+  let score = 0;
+  if (s.length >= PW_MIN) score++;
+  if (s.length >= 12) score++;
+  if (/[a-z]/.test(s) && /[A-Z]/.test(s)) score++;
+  if (/\d/.test(s) && /[^A-Za-z0-9]/.test(s)) score++;
+  else if (/\d/.test(s) || /[^A-Za-z0-9]/.test(s)) score = Math.max(score, s.length >= PW_MIN ? 2 : 1);
+  return Math.min(4, score);
+}
+function checkPassword(pw, username = '') {
+  const s = String(pw || '');
+  if (!s) return 'กรอกรหัสผ่าน';
+  if (s.length < PW_MIN) return `รหัสผ่านต้องมีอย่างน้อย ${PW_MIN} ตัวอักษร`;
+  const low = s.toLowerCase();
+  if (WEAK_PW.includes(low)) return 'รหัสผ่านนี้ง่ายเกินไป เลือกรหัสที่เดายากกว่านี้';
+  const u = String(username || '').trim().toLowerCase();
+  if (u && u.length >= 3 && low.includes(u)) return 'รหัสผ่านไม่ควรมีชื่อผู้ใช้ปนอยู่';
+  return '';
 }
 
 const Auth = {
   users: [],
-  load() { const u = Store.get('sp-users'); this.users = Array.isArray(u) ? u : []; },
-  save() { Store.set('sp-users', this.users); },
-  byId(id) { return this.users.find(u => u.id === id) || null; },
-  find(name) { const n = String(name || '').trim().toLowerCase(); return this.users.find(u => u.username === n) || null; },
-
-  session() { const s = Store.get('sp-session', 'session') || Store.get('sp-session', 'local'); return s && s.exp > Date.now() ? s : null; },
+  load() {
+    const saved = Store.get('sp-users');
+    this.users = Array.isArray(saved) ? saved : [];
+  },
+  save() {
+    Store.set('sp-users', this.users);
+  },
+  byId(id) {
+    return this.users.find(u => u.id === id) || null;
+  },
+  find(name) {
+    const k = this.key(name);
+    return this.users.find(u => this.key(u.username) === k) || null;
+  },
+  session() {
+    const s = Store.get('sp-session', 'session') || Store.get('sp-session', 'local');
+    if (!s || s.exp <= Date.now()) return null;
+    // ตรวจสอบการผูกเซสชันกับอุปกรณ์ ป้องกันการนำ Token ไปใช้ข้ามอุปกรณ์
+    if (s.fp && s.fp !== Security.deviceFingerprint()) {
+      this.logout();
+      Security.log('danger', 'ตรวจพบเซสชันผิดปกติข้ามอุปกรณ์', 'ยกเลิกเซสชันอัตโนมัติเพื่อป้องกันการสวมรอย');
+      return null;
+    }
+    return s;
+  },
   user() { const s = this.session(); if (!s) return null; const u = this.byId(s.uid); return u && u.active ? u : null; },
   isOwner() { const u = this.user(); return !!u && u.role === 'owner'; },
   startSession(u, remember) {
     Store.del('sp-session', 'session'); Store.del('sp-session', 'local');
-    Store.set('sp-session', { uid: u.id, exp: Date.now() + (remember ? 7 * 864e5 : 12 * 36e5) }, remember ? 'local' : 'session');
+    const nonce = hasCrypto ? b64(crypto.getRandomValues(new Uint8Array(12))) : String(Math.random());
+    Store.set('sp-session', {
+      uid: u.id,
+      fp: Security.deviceFingerprint(),
+      nonce,
+      exp: Date.now() + (remember ? 7 * 864e5 : 12 * 36e5)
+    }, remember ? 'local' : 'session');
+    Security.touch();
   },
   logout() { Store.del('sp-session', 'session'); Store.del('sp-session', 'local'); },
 
@@ -1136,6 +1338,7 @@ const Auth = {
     const all = this.fails(), k = this.key(n), f = all[k] || { n: 0, until: 0 };
     f.n++; if (f.n >= 5) f.until = Date.now() + Math.min(30 * 2 ** (f.n - 5), 900) * 1000;
     all[k] = f; Store.set('sp-fails', all);
+    Security.log(f.n >= 5 ? 'danger' : 'warn', f.n >= 5 ? 'ล็อกบัญชีชั่วคราว (ใส่รหัสผิดเกินกำหนด)' : 'เข้าสู่ระบบไม่สำเร็จ', `บัญชี @${k || 'unknown'} (ครั้งที่ ${f.n})`, k || 'ผู้ไม่ระบุตัวตน');
   },
   clearFails(n) { const all = this.fails(); delete all[this.key(n)]; Store.set('sp-fails', all); },
 
@@ -1144,10 +1347,14 @@ const Auth = {
     const u = this.find(name);
     const h = await hashPw(pw, u ? u.salt : DUMMY_SALT, u ? u.iter : PBKDF2_ITER);
     if (!u || !safeEq(h.hash, u.hash)) { this.noteFail(name); return { ok: false, locked: this.lockLeft(name) }; }
-    if (!u.active) return { ok: false, disabled: true };
+    if (!u.active) {
+      Security.log('warn', 'พยายามเข้าใช้บัญชีที่ถูกปิด', `@${u.username}`, u.username);
+      return { ok: false, disabled: true };
+    }
     this.clearFails(name);
     u.lastLogin = Date.now(); this.save();
     this.startSession(u, remember);
+    Security.log('info', 'เข้าสู่ระบบสำเร็จ', `${u.name} (${roleLabel(u)})`, u.username);
     return { ok: true, user: u };
   },
   async makeRecord(d) {
@@ -1161,6 +1368,7 @@ const Auth = {
     if (err) return { ok: false, error: err };
     const rec = await this.makeRecord({ ...d, role: 'owner', perms: ALL_PERMS, active: true, mustChange: false });
     this.users.push(rec); this.save(); this.startSession(rec, false);
+    Security.log('info', 'สร้างบัญชีเจ้าของระบบครั้งแรก', `@${rec.username}`, rec.username);
     return { ok: true, user: rec };
   },
 
@@ -1179,6 +1387,7 @@ const Auth = {
     const e = this.validate(d, null, true); if (e) return { ok: false, error: e };
     const rec = await this.makeRecord(d);
     this.users.push(rec); this.save();
+    Security.log('info', 'เพิ่มผู้ใช้ใหม่', `@${rec.username} (${roleLabel(rec)})`);
     return { ok: true, user: rec };
   },
   async updateUser(id, d) {
@@ -1191,6 +1400,7 @@ const Auth = {
     if (!isOwnerRec) { u.role = d.role; u.perms = d.perms; u.active = !!d.active; u.mustChange = !!d.mustChange; }
     if (d.password) { const h = await hashPw(d.password, null); Object.assign(u, { salt: h.salt, hash: h.hash, iter: h.iter }); if (isOwnerRec) u.mustChange = false; }
     this.save();
+    Security.log('info', 'แก้ไขข้อมูล/สิทธิ์ผู้ใช้', `@${u.username} (${roleLabel(u)})`);
     return { ok: true, user: u };
   },
   deleteUser(id) {
@@ -1198,11 +1408,14 @@ const Auth = {
     const u = this.byId(id); if (!u) return { ok: false, error: 'ไม่พบผู้ใช้นี้ อาจถูกลบไปแล้ว' };
     if (u.role === 'owner') return { ok: false, error: 'ลบบัญชีเจ้าของไม่ได้' };
     this.users = this.users.filter(x => x.id !== id); this.save();
+    Security.log('warn', 'ลบบัญชีผู้ใช้', `@${u.username}`);
     return { ok: true, user: u };
   },
   restoreUser(u) {
     if (!this.isOwner() || this.byId(u.id) || this.find(u.username)) return false;
-    this.users.push(u); this.save(); return true;
+    this.users.push(u); this.save();
+    Security.log('info', 'กู้คืนบัญชีผู้ใช้', `@${u.username}`);
+    return true;
   },
   async changeOwn(current, next) {
     const u = this.user(); if (!u) return { ok: false, error: 'หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่' };
@@ -1212,6 +1425,7 @@ const Auth = {
     if (next === current) return { ok: false, error: 'รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสเดิม' };
     const n = await hashPw(next, null);
     Object.assign(u, { salt: n.salt, hash: n.hash, iter: n.iter, mustChange: false }); this.save();
+    Security.log('info', 'เปลี่ยนรหัสผ่านสำเร็จ', `@${u.username}`);
     return { ok: true };
   }
 };
@@ -1221,7 +1435,6 @@ const ifCan = (p, html) => (can(p) ? html : '');
 const permLabel = id => (PERMS.find(p => p.id === id) || {}).label || id;
 function need(p) {
   if (!Auth.user()) { enterAuth(); return false; }
-  if (!state.nfcActive) { enterNfcGate('ต้องเปิด NFC เพื่อใช้งาน'); return false; }
   if (can(p)) return true;
   beep('error'); buzz([40, 40]);
   toast('บัญชีนี้ไม่มีสิทธิ์ทำรายการนี้', 'error', `ขอสิทธิ์ "${permLabel(p)}" จากเจ้าของระบบ`);
@@ -1274,6 +1487,27 @@ const NAV = [
 const allowed = n => !!n && (!n.need || (n.need === 'owner' ? Auth.isOwner() : can(n.need)));
 const firstAllowedTab = () => (NAV.find(allowed) || NAV[0]).id;
 
+const DEFAULT_EVENTS = [
+  { id: 'EVT-001', title: 'Chiang Mai Music & Light Fest 2026', venue: 'ลานประเสริฐแลนด์ เชียงใหม่', date: '2026-12-18', lead: 'ช่างต้น (เสียง) และพี่บอย (ไฟ)', targets: { audio: 4, lighting: 6, other: 2 } },
+  { id: 'EVT-002', title: 'งานกาล่าดินเนอร์ โรงแรมแชงกรี-ลา', venue: 'Shangri-La Grand Ballroom', date: '2026-12-25', lead: 'ทีมคุณเอก', targets: { audio: 2, lighting: 4, other: 2 } }
+];
+const DEFAULT_EQUIPMENT = [
+  { id: 'EQ-01', nfcUid: 'NFC-04:A1:8B:2C', name: 'L-Acoustics K2 Line Array (ชุดที่ 1)', category: 'ระบบเสียง (Audio)', serial: 'LA-K2-202501', status: 'out', currentEventId: 'EVT-001', note: 'แร็คคู่หน้าเวที ซ้าย', lastUpdated: 'วันนี้ 10:15 น.' },
+  { id: 'EQ-02', nfcUid: 'NFC-04:A1:8B:2D', name: 'L-Acoustics K2 Line Array (ชุดที่ 2)', category: 'ระบบเสียง (Audio)', serial: 'LA-K2-202502', status: 'available', currentEventId: null, note: 'แร็คคู่หน้าเวที ขวา', lastUpdated: 'เมื่อวาน 18:30 น.' },
+  { id: 'EQ-03', nfcUid: 'NFC-04:B9:44:10', name: 'Midas M32 Live + DL32', category: 'ระบบเสียง (Audio)', serial: 'MD-M32-8841', status: 'out', currentEventId: 'EVT-001', note: 'ตู้แร็ค FOH พร้อม Router', lastUpdated: 'วันนี้ 10:18 น.' },
+  { id: 'EQ-04', nfcUid: 'NFC-04:C7:12:9E', name: 'Moving Head Beam 380W (Case A)', category: 'ระบบไฟ (Lighting)', serial: 'BM-380-101', status: 'available', currentEventId: null, note: 'เคสคู่ 2 โคม ชั้นวาง B2', lastUpdated: '2 วันที่แล้ว' },
+  { id: 'EQ-05', nfcUid: 'NFC-04:C7:12:9F', name: 'Moving Head Beam 380W (Case B)', category: 'ระบบไฟ (Lighting)', serial: 'BM-380-102', status: 'out', currentEventId: 'EVT-001', note: 'เคสคู่ 2 โคม ชั้นวาง B2', lastUpdated: 'วันนี้ 10:22 น.' },
+  { id: 'EQ-06', nfcUid: 'NFC-04:D2:55:7A', name: 'GrandMA3 Command Wing XT', category: 'ระบบไฟ (Lighting)', serial: 'MA3-XT-009', status: 'available', currentEventId: null, note: 'ห้องควบคุมอุปกรณ์ไฟ', lastUpdated: '3 วันที่แล้ว' },
+  { id: 'EQ-07', nfcUid: 'NFC-04:E8:31:0F', name: 'จอ LED P3.9 Outdoor (ชุด 1-10)', category: 'ภาพ & จอ LED (Visual)', serial: 'LED-P39-501', status: 'available', currentEventId: null, note: 'แร็ค 10 แผ่น โซน C', lastUpdated: '4 วันที่แล้ว' },
+  { id: 'EQ-08', nfcUid: 'NFC-04:F1:99:3B', name: 'Shure Axient Digital ไมค์ไร้สายคู่', category: 'ระบบเสียง (Audio)', serial: 'SH-AXD-772', status: 'maintenance', currentEventId: null, note: 'ส่งเช็คขั้วเสาอากาศ BNC', lastUpdated: 'เมื่อวาน 14:00 น.' }
+];
+const DEFAULT_LOGS = [
+  { id: 'LOG-103', time: 'วันนี้ 10:22 น.', action: 'CHECKOUT', nfcUid: 'NFC-04:C7:12:9F', itemName: 'Moving Head Beam 380W (Case B)', eventTitle: 'Chiang Mai Music & Light Fest 2026', detail: 'แตะ NFC เบิกออกงาน' },
+  { id: 'LOG-102', time: 'วันนี้ 10:18 น.', action: 'CHECKOUT', nfcUid: 'NFC-04:B9:44:10', itemName: 'Midas M32 Live + DL32', eventTitle: 'Chiang Mai Music & Light Fest 2026', detail: 'แตะ NFC เบิกออกงาน' },
+  { id: 'LOG-101', time: 'วันนี้ 10:15 น.', action: 'CHECKOUT', nfcUid: 'NFC-04:A1:8B:2C', itemName: 'L-Acoustics K2 Line Array (ชุดที่ 1)', eventTitle: 'Chiang Mai Music & Light Fest 2026', detail: 'แตะ NFC เบิกออกงาน' }
+];
+const cloneData = v => JSON.parse(JSON.stringify(v));
+
 const state = {
   tab: 'dashboard',
   scanMode: 'auto',
@@ -1282,39 +1516,54 @@ const state = {
   lastScan: null,
   session: [],
   nfcActive: false,
-  nfcSimulated: false,
   nfcConnecting: false,
-  nfcIframeBlocked: false,
-  nfcError: '',
-  events: [
-    { id: 'EVT-001', title: 'Chiang Mai Music & Light Fest 2026', venue: 'ลานประเสริฐแลนด์ เชียงใหม่', date: '2026-12-18', lead: 'ช่างต้น (เสียง) และพี่บอย (ไฟ)', targets: { audio: 4, lighting: 6, other: 2 } },
-    { id: 'EVT-002', title: 'งานกาล่าดินเนอร์ โรงแรมแชงกรี-ลา', venue: 'Shangri-La Grand Ballroom', date: '2026-12-25', lead: 'ทีมคุณเอก', targets: { audio: 2, lighting: 4, other: 2 } }
-  ],
-  equipment: [
-    { id: 'EQ-01', nfcUid: 'NFC-04:A1:8B:2C', name: 'L-Acoustics K2 Line Array (ชุดที่ 1)', category: 'ระบบเสียง (Audio)', serial: 'LA-K2-202501', status: 'out', currentEventId: 'EVT-001', note: 'แร็คคู่หน้าเวที ซ้าย', lastUpdated: 'วันนี้ 10:15 น.' },
-    { id: 'EQ-02', nfcUid: 'NFC-04:A1:8B:2D', name: 'L-Acoustics K2 Line Array (ชุดที่ 2)', category: 'ระบบเสียง (Audio)', serial: 'LA-K2-202502', status: 'available', currentEventId: null, note: 'แร็คคู่หน้าเวที ขวา', lastUpdated: 'เมื่อวาน 18:30 น.' },
-    { id: 'EQ-03', nfcUid: 'NFC-04:B9:44:10', name: 'Midas M32 Live + DL32', category: 'ระบบเสียง (Audio)', serial: 'MD-M32-8841', status: 'out', currentEventId: 'EVT-001', note: 'ตู้แร็ค FOH พร้อม Router', lastUpdated: 'วันนี้ 10:18 น.' },
-    { id: 'EQ-04', nfcUid: 'NFC-04:C7:12:9E', name: 'Moving Head Beam 380W (Case A)', category: 'ระบบไฟ (Lighting)', serial: 'BM-380-101', status: 'available', currentEventId: null, note: 'เคสคู่ 2 โคม ชั้นวาง B2', lastUpdated: '2 วันที่แล้ว' },
-    { id: 'EQ-05', nfcUid: 'NFC-04:C7:12:9F', name: 'Moving Head Beam 380W (Case B)', category: 'ระบบไฟ (Lighting)', serial: 'BM-380-102', status: 'out', currentEventId: 'EVT-001', note: 'เคสคู่ 2 โคม ชั้นวาง B2', lastUpdated: 'วันนี้ 10:22 น.' },
-    { id: 'EQ-06', nfcUid: 'NFC-04:D2:55:7A', name: 'GrandMA3 Command Wing XT', category: 'ระบบไฟ (Lighting)', serial: 'MA3-XT-009', status: 'available', currentEventId: null, note: 'ห้องควบคุมอุปกรณ์ไฟ', lastUpdated: '3 วันที่แล้ว' },
-    { id: 'EQ-07', nfcUid: 'NFC-04:E8:31:0F', name: 'จอ LED P3.9 Outdoor (ชุด 1-10)', category: 'ภาพ & จอ LED (Visual)', serial: 'LED-P39-501', status: 'available', currentEventId: null, note: 'แร็ค 10 แผ่น โซน C', lastUpdated: '4 วันที่แล้ว' },
-    { id: 'EQ-08', nfcUid: 'NFC-04:F1:99:3B', name: 'Shure Axient Digital ไมค์ไร้สายคู่', category: 'ระบบเสียง (Audio)', serial: 'SH-AXD-772', status: 'maintenance', currentEventId: null, note: 'ส่งเช็คขั้วเสาอากาศ BNC', lastUpdated: 'เมื่อวาน 14:00 น.' }
-  ],
-  logs: [
-    { id: 'LOG-103', time: 'วันนี้ 10:22 น.', action: 'CHECKOUT', nfcUid: 'NFC-04:C7:12:9F', itemName: 'Moving Head Beam 380W (Case B)', eventTitle: 'Chiang Mai Music & Light Fest 2026', detail: 'แตะ NFC เบิกออกงาน' },
-    { id: 'LOG-102', time: 'วันนี้ 10:18 น.', action: 'CHECKOUT', nfcUid: 'NFC-04:B9:44:10', itemName: 'Midas M32 Live + DL32', eventTitle: 'Chiang Mai Music & Light Fest 2026', detail: 'แตะ NFC เบิกออกงาน' },
-    { id: 'LOG-101', time: 'วันนี้ 10:15 น.', action: 'CHECKOUT', nfcUid: 'NFC-04:A1:8B:2C', itemName: 'L-Acoustics K2 Line Array (ชุดที่ 1)', eventTitle: 'Chiang Mai Music & Light Fest 2026', detail: 'แตะ NFC เบิกออกงาน' }
-  ]
+  nfcAbort: null,
+  nfcPermState: 'unknown', // 'granted' | 'prompt' | 'denied' | 'unsupported' | 'unknown'
+  privacyMask: false,
+  events: cloneData(DEFAULT_EVENTS),
+  equipment: cloneData(DEFAULT_EQUIPMENT),
+  logs: cloneData(DEFAULT_LOGS)
 };
 let soundOn = true, pendingReturnId = null, logSeq = 103;
 const undoStore = {};
 const nfcSupported = 'NDEFReader' in window;
+
+function saveInventoryState() {
+  Store.set('sp-inv', {
+    events: state.events,
+    equipment: state.equipment,
+    logs: state.logs.slice(0, 150),
+    selectedEventId: state.selectedEventId,
+    logSeq
+  });
+}
+function loadInventoryState() {
+  const saved = Store.get('sp-inv');
+  if (!saved || !Array.isArray(saved.equipment) || !Array.isArray(saved.events) || !Array.isArray(saved.logs)) return;
+  state.events = saved.events;
+  state.equipment = saved.equipment;
+  state.logs = saved.logs;
+  if (saved.selectedEventId) state.selectedEventId = saved.selectedEventId;
+  if (typeof saved.logSeq === 'number') logSeq = saved.logSeq;
+}
+function resetInventoryDefaults() {
+  state.events = cloneData(DEFAULT_EVENTS);
+  state.equipment = cloneData(DEFAULT_EQUIPMENT);
+  state.logs = cloneData(DEFAULT_LOGS);
+  state.selectedEventId = 'EVT-001';
+  logSeq = 103;
+}
 
 /* =========================================================
 3. HELPERS
    ========================================================= */
 const $ = (s, r = document) => r.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function maskText(v, keepStart = 4, keepEnd = 2) {
+  const s = String(v ?? '');
+  if (!state.privacyMask || s.length <= keepStart + keepEnd) return esc(s);
+  return esc(s.slice(0, keepStart) + '••••' + s.slice(-keepEnd));
+}
 const catInfo = c => CATS[c] || { key: 'other', icon: 'box', label: c };
 const nowLabel = () => { const d = new Date(); return `วันนี้ ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} น.`; };
 const todayStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
@@ -1409,6 +1658,7 @@ const snap = i => ({ status: i.status, currentEventId: i.currentEventId, lastUpd
 function addLog(action, nfcUid, itemName, eventTitle, detail) {
   const log = { id: 'LOG-' + (++logSeq), time: nowLabel(), action, nfcUid, itemName, eventTitle, detail, undone: false, by: (Auth.user() || {}).name || '' };
   state.logs.unshift(log);
+  saveInventoryState();
   return log;
 }
 function recordScan(action, item, prev, eventTitle, detail, perm = 'scan') {
@@ -1421,8 +1671,13 @@ function recordScan(action, item, prev, eventTitle, detail, perm = 'scan') {
 
 function tap(uid, mode = state.scanMode) {
   if (!Auth.user()) { enterAuth(); return; }
-  if (!state.nfcActive) { enterNfcGate('ต้องเปิด NFC เพื่อใช้งาน'); return; }
-  const item = findByUid(uid);
+  const clean = Security.sanitizeNfcPayload(uid);
+  if (clean === null) {
+    beep('error'); buzz([40, 40, 40]);
+    toast('บล็อกแท็ก NFC ที่ไม่ปลอดภัย', 'error', 'ตรวจพบอักขระหรือคำสั่งต้องสงสัยในแท็ก');
+    return;
+  }
+  const item = findByUid(clean);
   if (!item) {
     if (!can('equipment')) {
       beep('error'); buzz([40, 40]);
@@ -1431,13 +1686,12 @@ function tap(uid, mode = state.scanMode) {
     }
     beep('info'); buzz(20);
     toast('พบแท็ก NFC ใหม่ที่ยังไม่ลงทะเบียน', 'info', 'กรอกข้อมูลอุปกรณ์เพื่อผูกกับแท็กนี้');
-    openEquipDlg(normalizeUid(uid));
+    openEquipDlg(normalizeUid(clean));
     return;
   }
   tapItem(item, mode);
 }
 function tapItem(item, mode) {
-  if (!state.nfcActive) { enterNfcGate('ต้องเปิด NFC เพื่อใช้งาน'); return; }
   if (mode === 'register') {
     beep('info');
     toast('แท็กนี้ลงทะเบียนไว้แล้ว', 'info', item.name);
@@ -1474,6 +1728,7 @@ function doCheckout(item, eventId) {
   const prev = snap(item);
   item.status = 'out'; item.currentEventId = ev.id; item.lastUpdated = nowLabel();
   const log = recordScan('CHECKOUT', item, prev, ev.title, 'แตะ NFC เบิกออกงาน');
+  saveInventoryState();
   beep('success'); buzz(30);
   toast(`เบิกออกงาน: ${item.name}`, 'checkout', `เข้างาน ${ev.title}`, { label: 'เลิกทำ', run: () => undoScan(log.id) });
   renderApp();
@@ -1512,6 +1767,7 @@ function confirmReturn(cond) {
     beep('error'); buzz([40, 40]);
     toast(`ส่งซ่อม: ${item.name}`, 'error', 'ล็อกไว้ ไม่ให้เบิกออกงานจนกว่าจะซ่อมเสร็จ', { label: 'เลิกทำ', run: () => undoScan(log.id) });
   }
+  saveInventoryState();
   renderApp();
 }
 function restoreFromMaintenance(item) {
@@ -1519,6 +1775,7 @@ function restoreFromMaintenance(item) {
   const prev = snap(item);
   item.status = 'available'; item.currentEventId = null; item.lastUpdated = nowLabel();
   const log = recordScan('CHECKIN', item, prev, '-', 'ซ่อมเสร็จแล้ว รับกลับเข้าคลัง', 'maintenance');
+  saveInventoryState();
   beep('return');
   toast('รับกลับเข้าคลังแล้ว', 'return', `${item.name} พร้อมใช้งานอีกครั้ง`, { label: 'เลิกทำ', run: () => undoScan(log.id) });
   renderApp();
@@ -1535,164 +1792,117 @@ function undoScan(logId) {
   addLog('UNDO', item.nfcUid, item.name, orig.eventTitle, `ยกเลิกรายการ "${ACTIONS[orig.action].label}"`);
   delete undoStore[logId];
   if (state.lastScan && state.lastScan.logId === logId) state.lastScan = null;
+  saveInventoryState();
   beep('info');
   toast('ยกเลิกรายการแล้ว', 'info', item.name);
   renderApp();
 }
 
-/* ----- Web NFC (Chrome บน Android ผ่าน HTTPS) ----- */
+/* ----- Web NFC (ตรวจสอบอัตโนมัติเมื่อเปิดอยู่ และยืนยันทีหลังได้โดยไม่บล็อกระบบ) ----- */
 let nfcPermStatus = null;
+let autoTapBound = false;
 
 function stopNfc() {
   try { if (state.nfcAbort) state.nfcAbort.abort(); } catch (e) {}
   state.nfcAbort = null;
   state.nfcActive = false;
-  state.nfcSimulated = false;
   state.nfcConnecting = false;
 }
 
-// ตรวจสอบหากผู้ใช้ปิดสิทธิ์ NFC ในการตั้งค่ามือถือระหว่างใช้งาน
-async function watchNfcPermission() {
-  if (!navigator.permissions || !navigator.permissions.query) return;
-  try {
-    if (nfcPermStatus) return;
-    nfcPermStatus = await navigator.permissions.query({ name: 'nfc' });
-    nfcPermStatus.onchange = () => {
-      if (nfcPermStatus.state !== 'granted' && state.nfcActive && !state.nfcSimulated) {
-        stopNfc();
-        if (Auth.user()) {
-          beep('error');
-          enterNfcGate('สิทธิ์การใช้งาน NFC ถูกปิด — ต้องเปิด NFC เพื่อใช้งาน');
-        }
-      }
-    };
-  } catch (e) {}
-}
-
-function enterNfcGate(errMsg = '') {
-  if (!Auth.user()) { enterAuth(); return; }
-  stopNfc();
-  closeMenu();
-  document.querySelectorAll('dialog[open]').forEach(d => { delete d.dataset.lock; d.close(); });
-  if (errMsg) state.nfcError = errMsg;
-  document.body.dataset.view = 'nfc';
-  $('#auth').hidden = true;
-  $('#nfcGate').hidden = false;
-  renderNfcGate();
-}
-
-function leaveNfcGate() {
-  document.body.dataset.view = 'app';
-  $('#nfcGate').hidden = true;
-}
-
-function enterAppAfterNfc(isSim = false) {
-  leaveNfcGate();
-  const u = Auth.user();
-  const h = location.hash.slice(1);
-  state.tab = allowed(NAV.find(n => n.id === h)) ? h : 'dashboard';
-  renderApp();
-  window.scrollTo({ top: 0 });
-  beep('success'); buzz(30);
-  toast(
-    isSim ? 'เปิดใช้งานโหมดจำลอง NFC แล้ว' : 'เชื่อมต่อ NFC บนมือถือสำเร็จ',
-    isSim ? 'info' : 'success',
-    isSim ? 'สามารถทดสอบการแตะ NFC ได้จากรายการจำลองในหน้าสแกน' : 'พร้อมใช้งานระบบและแตะแท็ก NFC ได้ทันที'
-  );
-  if (u && u.mustChange) openPassDlg(true);
-}
-
-// สำหรับเครื่องที่ไม่มีชิป NFC (เช่น คอมพิวเตอร์ หรือหน้าพรีวิว) เพื่อใช้ทดสอบระบบ
-function enableSimulatedNfc() {
-  if (!Auth.user()) { enterAuth(); return; }
-  state.nfcActive = true;
-  state.nfcSimulated = true;
-  state.nfcConnecting = false;
-  state.nfcError = '';
-  enterAppAfterNfc(true);
-}
-
-function renderNfcGate() {
-  themeIcons();
-  const u = Auth.user();
-  const err = state.nfcError;
-  const busy = state.nfcConnecting;
-  const allowSim = !nfcSupported || !window.isSecureContext || state.nfcIframeBlocked;
-  const statusBox = err
-    ? `<div class="notice t-bad" role="alert">${svg('alert')}<div><b style="display:block;color:var(--bad-ink);margin-bottom:2px">ต้องเปิด NFC เพื่อใช้งาน</b><p>${esc(err)}</p></div></div>`
-    : `<div class="notice t-warn" role="status">${svg('info')}<div><b style="display:block;color:var(--warn-ink);margin-bottom:2px">ต้องเปิด NFC เพื่อใช้งาน</b><p>ยังไม่ได้เชื่อมต่อฟังก์ชัน NFC บนมือถือ กรุณากดยืนยันอนุญาตด้านล่างเพื่อเริ่มใช้งานระบบ</p></div></div>`;
-
-  $('#nfcGateCard').innerHTML = `
-    <div class="nfc-gate-pulse" aria-hidden="true">
-      <span class="ring-w"></span><span class="ring-w"></span><span class="ring-w"></span>
-      <div class="core">${svg('nfc')}</div>
-    </div>
-    <div>
-      <span class="pill t-bad" style="margin-bottom:10px">${svg('alert')}ต้องเปิด NFC เพื่อใช้งาน</span>
-      <h1>ยืนยันอนุญาตเปิดใช้งาน NFC</h1>
-      <p class="lead">สวัสดี <b>${esc(u ? u.name : '')}</b> กรุณากดยืนยันอนุญาตเพื่อเชื่อมฟังก์ชัน NFC บนมือถือของคุณเข้ากับระบบ (หากไม่ได้เปิด NFC ระบบจะไม่สามารถใช้งานได้)</p>
-    </div>
-    ${statusBox}
-    <ol class="nfc-steps">
-      <li><b>1</b><span>เปิดฟังก์ชัน <strong>NFC</strong> ในแถบตั้งค่าด่วนของมือถือ</span></li>
-      <li><b>2</b><span>กดปุ่ม <strong>"ยืนยันอนุญาตเปิดใช้งาน NFC"</strong> ด้านล่าง</span></li>
-      <li><b>3</b><span>กด <strong>"อนุญาต (Allow)"</strong> เมื่อหน้าต่างเบราว์เซอร์สอบถามสิทธิ์</span></li>
-    </ol>
-    <div class="nfc-gate-actions">
-      <button type="button" class="btn btn-primary btn-block" id="btnGrantNfc" onclick="connectPhoneNfc()" style="min-height:52px;font-size:15.5px" ${busy ? 'disabled' : ''}>
-        ${svg('nfc')}${busy ? 'กำลังเชื่อมต่อ NFC บนมือถือ...' : err ? 'ลองเชื่อมต่อ NFC อีกครั้ง' : 'ยืนยันอนุญาตเปิดใช้งาน NFC'}
-      </button>
-      ${allowSim ? `<button type="button" class="btn btn-block" onclick="enableSimulatedNfc()">${svg('keyboard')}เปิดโหมดจำลอง NFC (สำหรับคอมพิวเตอร์ / ทดสอบ)</button>` : ''}
-    </div>`;
-}
-
-// เชื่อมต่อและขอสิทธิ์ NFC จากมือถือผู้ใช้ (ต้องเกิดจากการกดปุ่มของผู้ใช้)
-async function connectPhoneNfc() {
-  if (!Auth.user()) { enterAuth(); return; }
-  if (state.nfcConnecting) return;
-
-  if (!window.isSecureContext) {
-    state.nfcError = 'ต้องเปิด NFC เพื่อใช้งาน — เบราว์เซอร์บล็อกการเข้าถึง NFC เนื่องจากไม่ได้เปิดผ่าน HTTPS กรุณาเปิดผ่าน HTTPS หรือกดโหมดจำลองด้านล่างเพื่อทดสอบ';
-    beep('error'); buzz([40, 40]);
-    renderNfcGate();
+// ตรวจสอบสถานะ NFC ตั้งแต่เริ่มต้น: หากเปิดและได้รับสิทธิ์แล้ว เชื่อมต่อเงียบๆ ทันทีโดยไม่แจ้งเตือน
+async function probeAndAutoConnectNfc() {
+  if (!nfcSupported || !window.isSecureContext) {
+    state.nfcPermState = 'unsupported';
     return;
   }
+  if (navigator.permissions && navigator.permissions.query) {
+    try {
+      if (!nfcPermStatus) {
+        nfcPermStatus = await navigator.permissions.query({ name: 'nfc' });
+        nfcPermStatus.onchange = () => {
+          state.nfcPermState = nfcPermStatus.state;
+          if (nfcPermStatus.state === 'granted' && !state.nfcActive) {
+            connectPhoneNfc({ silent: true });
+          } else if (nfcPermStatus.state !== 'granted' && state.nfcActive) {
+            stopNfc();
+            if (Auth.user()) renderApp();
+          }
+        };
+      }
+      state.nfcPermState = nfcPermStatus.state;
+      if (nfcPermStatus.state === 'granted') {
+        // เปิด NFC และเคยอนุญาตแล้ว -> เชื่อมต่อทันทีโดยไม่ต้องแจ้งเตือนใดๆ
+        await connectPhoneNfc({ silent: true });
+        return;
+      }
+    } catch (e) {
+      state.nfcPermState = 'prompt';
+    }
+  } else {
+    state.nfcPermState = 'prompt';
+  }
 
-  if (!nfcSupported) {
-    state.nfcError = 'ต้องเปิด NFC เพื่อใช้งาน — ไม่พบตัวอ่าน Web NFC บนเบราว์เซอร์นี้ (รองรับบนมือถือ Android ผ่าน Google Chrome) หรือกดโหมดจำลองด้านล่างเพื่อทดสอบ';
-    beep('error'); buzz([40, 40]);
-    renderNfcGate();
-    return;
+  // หากเบราว์เซอร์ต้องรอการแตะหน้าจอครั้งแรกเพื่อเปิด NFC ให้เชื่อมต่ออัตโนมัติเมื่อแตะครั้งแรก
+  if (!autoTapBound && state.nfcPermState === 'prompt') {
+    autoTapBound = true;
+    const onFirstGesture = () => {
+      document.removeEventListener('pointerdown', onFirstGesture, true);
+      autoTapBound = false;
+      if (Auth.user() && !state.nfcActive && state.nfcPermState === 'prompt') {
+        connectPhoneNfc({ silent: true });
+      }
+    };
+    document.addEventListener('pointerdown', onFirstGesture, { capture: true, once: true });
+  }
+}
+
+// เชื่อมต่อตัวอ่าน NFC บนมือถือ (silent = true จะไม่แสดงข้อความแจ้งเตือนหากยังไม่พร้อม)
+async function connectPhoneNfc({ silent = false } = {}) {
+  if (state.nfcActive) {
+    if (!silent) toast('เชื่อมต่อ NFC อยู่แล้ว', 'success', 'นำแท็ก NFC มาแตะที่ด้านหลังมือถือได้เลย');
+    return true;
+  }
+  if (state.nfcConnecting) return false;
+
+  if (!window.isSecureContext || !nfcSupported) {
+    state.nfcPermState = 'unsupported';
+    if (!silent) {
+      toast('อุปกรณ์นี้ไม่รองรับการอ่านชิป NFC โดยตรง', 'info', 'คุณยังสามารถใช้งานผ่านการพิมพ์รหัสหรือแตะจำลองได้ตามปกติ');
+    }
+    return false;
   }
 
   state.nfcConnecting = true;
-  state.nfcError = '';
-  renderNfcGate();
+  if (!silent && Auth.user()) renderChrome();
 
   try {
     const ndef = new NDEFReader();
     state.nfcAbort = new AbortController();
-    // เรียกขออนุญาตจากผู้ใช้และเปิดรับสัญญาณ NFC ของมือถือ
     await ndef.scan({ signal: state.nfcAbort.signal });
 
     state.nfcConnecting = false;
     state.nfcActive = true;
-    state.nfcSimulated = false;
-    state.nfcIframeBlocked = false;
-    state.nfcError = '';
+    state.nfcPermState = 'granted';
 
     ndef.onreading = ev => {
-      if (!Auth.user() || !state.nfcActive) return;
+      if (!Auth.user()) return;
+      Security.touch();
       let rawId = (ev.serialNumber || '').trim();
       if (!rawId && ev.message && ev.message.records) {
         for (const rec of ev.message.records) {
           if (rec.recordType === 'text' && rec.data) {
-            rawId = new TextDecoder().decode(rec.data).trim();
+            rawId = td.decode(rec.data).trim();
             break;
           }
         }
       }
-      const sn = rawId.toUpperCase();
+      const clean = Security.sanitizeNfcPayload(rawId);
+      if (clean === null) {
+        beep('error'); buzz([40, 40, 40]);
+        toast('บล็อกแท็ก NFC ที่ไม่ปลอดภัย', 'error', 'ตรวจพบข้อมูลแปลกปลอมในแท็ก');
+        return;
+      }
+      const sn = clean.toUpperCase();
       tap(sn ? (sn.startsWith('NFC-') ? sn : 'NFC-' + sn) : generateUid(), state.tab === 'scan' ? state.scanMode : 'auto');
     };
 
@@ -1701,39 +1911,44 @@ async function connectPhoneNfc() {
       toast('อ่านแท็ก NFC ไม่สำเร็จ', 'error', 'กรุณานำแท็กมาแตะค้างไว้ที่ด้านหลังมือถืออีกครั้ง');
     };
 
-    watchNfcPermission();
-    enterAppAfterNfc(false);
+    if (Auth.user()) renderApp();
+    if (!silent) {
+      beep('success'); buzz(30);
+      toast('เชื่อมต่อ NFC สำเร็จ', 'success', 'นำแท็ก NFC มาแตะที่ด้านหลังมือถือได้เลย');
+    }
+    return true;
   } catch (err) {
     state.nfcConnecting = false;
-    state.nfcActive = false;
-    state.nfcSimulated = false;
-    state.nfcAbort = null;
     const name = err && err.name ? err.name : '';
-    if (name === 'SecurityError') {
-      state.nfcIframeBlocked = true;
-      state.nfcError = 'ต้องเปิด NFC เพื่อใช้งาน — หน้าต่างพรีวิวนี้จำกัดสิทธิ์เข้าถึงชิป NFC กรุณาเปิดเว็บในหน้าต่างเต็มบนมือถือ Android Chrome หรือกดโหมดจำลองด้านล่างเพื่อทดสอบ';
-    } else if (name === 'NotAllowedError') {
-      state.nfcError = 'ต้องเปิด NFC เพื่อใช้งาน — คุณไม่ได้กดอนุญาตสิทธิ์ NFC หรือฟังก์ชัน NFC บนมือถือถูกปิดอยู่ กรุณาเปิด NFC และกด "อนุญาต"';
-    } else if (name === 'NotSupportedError' || name === 'NotReadableError') {
-      state.nfcError = 'ต้องเปิด NFC เพื่อใช้งาน — ฟังก์ชัน NFC ในมือถือปิดอยู่ กรุณาเปิด NFC ในการตั้งค่ามือถือแล้วกดยืนยันอีกครั้ง';
-    } else {
-      state.nfcError = (err && err.message) ? `ต้องเปิด NFC เพื่อใช้งาน (${err.message})` : 'ต้องเปิด NFC เพื่อใช้งาน — กรุณาเปิด NFC บนมือถือแล้วลองใหม่';
+    // หาก Chrome แจ้งว่ากำลังสแกนอยู่แล้ว ถือว่าเชื่อมต่อสำเร็จ
+    if (name === 'InvalidStateError') {
+      state.nfcActive = true;
+      state.nfcPermState = 'granted';
+      if (Auth.user()) renderApp();
+      return true;
     }
-    beep('error'); buzz([40, 40, 40]);
-    renderNfcGate();
+    state.nfcActive = false;
+    state.nfcAbort = null;
+    if (name === 'NotAllowedError') {
+      state.nfcPermState = 'prompt';
+    }
+    if (!silent) {
+      beep('error'); buzz([40, 40]);
+      if (name === 'NotAllowedError') {
+        toast('ยังไม่ได้รับสิทธิ์เปิดใช้งาน NFC', 'info', 'โปรดเปิด NFC ในตั้งค่ามือถือ แล้วกด "อนุญาต" เมื่อเบราว์เซอร์สอบถาม');
+      } else if (name === 'NotSupportedError' || name === 'NotReadableError') {
+        toast('ฟังก์ชัน NFC ในมือถือปิดอยู่', 'info', 'เปิด NFC ในการตั้งค่ามือถือ แล้วกดเชื่อมต่ออีกครั้งเมื่อพร้อม');
+      } else {
+        toast('ยังไม่สามารถเชื่อมต่อ NFC ได้', 'info', 'คุณยังใช้งานระบบส่วนอื่นและแตะจำลองได้ตามปกติ');
+      }
+    }
+    if (Auth.user()) renderApp();
+    return false;
   }
 }
 
-async function startNfc() {
-  if (!state.nfcActive) {
-    enterNfcGate('ต้องเปิด NFC เพื่อใช้งาน');
-    return;
-  }
-  if (state.nfcSimulated) {
-    toast('กำลังใช้งานในโหมดจำลอง NFC', 'info', 'เลือกแตะอุปกรณ์จำลองจากรายการด้านขวา หรือพิมพ์รหัสแท็กได้เลย');
-    return;
-  }
-  toast('มือถือเชื่อมต่อ NFC อยู่แล้ว', 'success', 'นำแท็ก NFC มาแตะที่ด้านหลังมือถือได้เลย');
+function startNfc() {
+  connectPhoneNfc({ silent: false });
 }
 
 /* =========================================================
@@ -1784,6 +1999,7 @@ function submitEquip(e) {
   };
   state.equipment.unshift(item);
   recordScan('REGISTER', item, null, '-', 'ลงทะเบียนอุปกรณ์และผูกแท็ก NFC ใหม่');
+  saveInventoryState();
   beep('success'); buzz(30);
   toast('เพิ่มอุปกรณ์เรียบร้อย', 'success', `${item.name} ผูกกับ ${uid}`);
   closeDlg('dlgEquip');
@@ -1810,6 +2026,7 @@ function submitEvent(e) {
   };
   state.events.unshift(ev);
   state.selectedEventId = ev.id;
+  saveInventoryState();
   beep('success');
   toast('สร้างรายการออกงานแล้ว', 'success', ev.title);
   closeDlg('dlgEvent');
@@ -1843,19 +2060,25 @@ function submitManual(e) {
   const again = $('#manualCode'); if (again) again.focus();
 }
 function toggleSound() { soundOn = !soundOn; renderChrome(); toast(soundOn ? 'เปิดเสียงเตือนแล้ว' : 'ปิดเสียงเตือนแล้ว', 'info'); }
+function togglePrivacyMask() {
+  state.privacyMask = !state.privacyMask;
+  Security.log('info', state.privacyMask ? 'เปิดโหมดซ่อนข้อมูลสำคัญ' : 'ปิดโหมดซ่อนข้อมูลสำคัญ');
+  renderApp();
+  toast(state.privacyMask ? 'เปิดโหมดซ่อนข้อมูลสำคัญแล้ว' : 'แสดงข้อมูลเต็มรูปแบบแล้ว', 'info', state.privacyMask ? 'ซ่อนรหัส NFC, Serial และชื่อผู้ใช้บางส่วน' : '');
+}
 function toggleTheme() {
   const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', next);
   try { localStorage.setItem('sp-theme', next); } catch (e) {}
-  if (Auth.user() && state.nfcActive) renderChrome(); else themeIcons();
+  if (Auth.user()) renderChrome(); else themeIcons();
 }
 function themeIcons() {
   const dark = document.documentElement.getAttribute('data-theme') === 'dark';
-  ['#themeBtn', '#authTheme', '#nfcGateTheme'].forEach(s => { const b = $(s); if (b) b.innerHTML = svg(dark ? 'sun' : 'moon'); });
+  ['#themeBtn', '#authTheme'].forEach(s => { const b = $(s); if (b) b.innerHTML = svg(dark ? 'sun' : 'moon'); });
 }
 document.addEventListener('keydown', e => {
   const tag = (document.activeElement && document.activeElement.tagName) || '';
-  if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(tag) && !document.querySelector('dialog[open]') && Auth.user() && state.nfcActive) {
+  if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(tag) && !document.querySelector('dialog[open]') && Auth.user()) {
     e.preventDefault();
     goTo('inventory');
     setTimeout(() => { const s = $('#invSearch'); if (s) s.focus(); }, 0);
@@ -1882,13 +2105,22 @@ function renderChrome() {
 
   $('#tabbar').style.gridTemplateColumns = order.map(id => id === 'scan' ? '84px' : '1fr').join(' ');
 
-  const live = state.nfcActive, sim = state.nfcSimulated, t = live ? (sim ? 'warn' : 'ok') : 'bad';
-  $('#sideFoot').innerHTML = `<button class="reader t-${t}" onclick="${live ? "goTo('scan')" : "enterNfcGate('ต้องเปิด NFC เพื่อใช้งาน')"}"><span class="dot"></span><span><b>${live ? (sim ? 'โหมดจำลอง NFC' : 'มือถือเชื่อมต่อ NFC แล้ว') : 'ต้องเปิด NFC เพื่อใช้งาน'}</b><small>${live ? (sim ? 'ทดสอบแตะแท็กได้ในหน้าสแกน' : 'แตะแท็ก NFC ได้ทุกหน้า') : 'กดเพื่อยืนยันอนุญาตเปิด NFC'}</small></span></button>`;
+  const live = state.nfcActive;
+  const hwCapable = nfcSupported && window.isSecureContext;
+  const readerTone = live ? 'ok' : (hwCapable ? 'accent' : 'neutral');
+  const readerTitle = live ? 'เชื่อมต่อ NFC แล้ว' : (hwCapable ? 'ยืนยันเปิดใช้งาน NFC' : 'โหมดแตะจำลอง NFC');
+  const readerSub = live ? 'แตะแท็ก NFC ได้ทุกหน้า' : (hwCapable ? 'กดเพื่อเชื่อมต่อ NFC ทีหลังได้' : 'พร้อมทดสอบและพิมพ์รหัส');
+  $('#sideFoot').innerHTML = `<button class="reader t-${readerTone}" onclick="startNfc()"><span class="dot"></span><span><b>${readerTitle}</b><small>${readerSub}</small></span></button>`;
 
   const page = NAV.find(n => n.id === state.tab);
   $('#pageTitle').textContent = page.title;
   $('#pageSub').textContent = state.tab === 'dashboard' ? todayLabel() : page.sub;
   $('#topScan').hidden = state.tab === 'scan' || !can('scan');
+  if ($('#privacyBtn')) {
+    $('#privacyBtn').innerHTML = svg(state.privacyMask ? 'eyeOff' : 'shieldCheck');
+    $('#privacyBtn').setAttribute('aria-pressed', String(state.privacyMask));
+    $('#privacyBtn').style.color = state.privacyMask ? 'var(--accent)' : '';
+  }
   $('#soundBtn').innerHTML = svg(soundOn ? 'volume' : 'volumeOff');
   $('#soundBtn').setAttribute('aria-pressed', String(soundOn));
   themeIcons();
@@ -1952,7 +2184,7 @@ function renderDashboard() {
     </div>`));
   state.events.forEach(ev => {
     const p = eventProgress(ev), d = daysUntil(ev.date);
-    if (d >= 0 && d <= 14 && p.missing > 0) att.push(`
+    if (d >= 0 && d <= 30 && p.missing > 0) att.push(`
     <div class="row-item">
       <span class="tile tone t-warn">${svg('events')}</span>
       <div class="grow"><p class="t truncate">${esc(ev.title)}</p><p class="s">${countdown(ev.date).text} ยังขาด ${p.missing} ชิ้น</p></div>
@@ -2006,13 +2238,28 @@ function renderScan() {
     : m === 'checkin' ? (it.status === 'out' ? 'แตะเพื่อรับคืน' : 'อยู่ในคลัง')
     : (it.status === 'available' ? 'แตะเพื่อเบิกออก' : 'แตะเพื่อรับคืน');
 
+  const hwCapable = nfcSupported && window.isSecureContext;
   const live = state.nfcActive
-    ? (state.nfcSimulated ? '<b>โหมดจำลอง NFC</b> เลือกแตะอุปกรณ์จำลองด้านขวาหรือพิมพ์รหัสแท็ก' : '<b>กำลังรอแท็ก</b> นำแท็กมาแตะที่ด้านหลังมือถือได้เลย')
-    : '<b>ต้องเปิด NFC เพื่อใช้งาน</b> กดปุ่มกลางเพื่อเชื่อมต่อ NFC บนมือถือ';
+    ? '<b>เชื่อมต่อ NFC แล้ว</b> นำแท็กมาแตะที่ด้านหลังมือถือได้เลย'
+    : hwCapable
+    ? '<b>รอการยืนยันเชื่อมต่อ NFC</b> กดปุ่มกลางเพื่อเปิดรับสัญญาณจากมือถือ หรือใช้รายการจำลองด้านขวา'
+    : '<b>โหมดจำลองและพิมพ์รหัส</b> เลือกแตะอุปกรณ์ด้านขวาหรือพิมพ์รหัสแท็ก';
+
+  const confirmBar = (!state.nfcActive && hwCapable) ? `
+    <div class="nfc-inline-bar">
+      <div class="row" style="min-width:0;flex:1">
+        <span class="tile sm tone t-accent">${svg('nfc')}</span>
+        <p><b>ยังไม่ได้ยืนยันเปิดใช้งาน NFC บนมือถือ</b><br>คุณใช้งานระบบได้ตามปกติ หรือกดปุ่มเพื่อเชื่อม NFC ตอนนี้</p>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" onclick="startNfc()" ${state.nfcConnecting ? 'disabled' : ''}>
+        ${state.nfcConnecting ? 'กำลังเชื่อมต่อ...' : 'ยืนยันเปิด NFC'}
+      </button>
+    </div>` : '';
 
   return `
   <div class="scan-grid">
     <section class="card lift scanner" data-mode="${m}" data-live="${state.nfcActive}">
+      ${confirmBar}
       <div class="seg" role="group" aria-label="โหมดสแกน">
         ${Object.keys(MODES).filter(k => k !== 'register' || can('equipment')).map(k => `<button aria-pressed="${k === m}" onclick="setMode('${k}')">${MODES[k].label}</button>`).join('')}
       </div>
@@ -2089,7 +2336,7 @@ function renderEvents() {
 
   const packed = p.items.length ? `<div class="list">${p.items.map(it => `
       <div class="row-item">${catTile(it.category, true)}
-        <div class="grow"><p class="t truncate">${esc(it.name)}</p><p class="s"><span class="mono">${esc(it.nfcUid)}</span></p></div>
+        <div class="grow"><p class="t truncate">${esc(it.name)}</p><p class="s"><span class="mono">${maskText(it.nfcUid, 7, 2)}</span></p></div>
         ${ifCan('scan', `<button class="btn btn-sm btn-tone t-ok" onclick="act('${it.id}','checkin')">${svg('arrowDownLeft')}คืน</button>`)}
       </div>`).join('')}</div>`
     : `<div class="empty">${svg('box')}<b>ยังไม่มีของในงานนี้</b><span>แตะ NFC หรือกดเพิ่มจากรายการ "พร้อมเบิก"</span></div>`;
@@ -2159,8 +2406,8 @@ function itemCard(it) {
       ${catTile(it.category)}
       <div class="grow"><h3>${esc(it.name)}</h3><p class="sub">${esc(catInfo(it.category).label)}</p></div>
     </div>
-    <div class="row wrap" style="gap:8px">${statusPill(it.status)}<span class="uid">${svg('nfc')}${esc(it.nfcUid)}</span></div>
-    <p class="sub" style="margin:0">Serial <span class="mono">${esc(it.serial)}</span>${it.note && it.note !== '-' ? ` ที่เก็บ ${esc(it.note)}` : ''}<br>อัปเดต ${esc(it.lastUpdated)}</p>
+    <div class="row wrap" style="gap:8px">${statusPill(it.status)}<span class="uid">${svg('nfc')}${maskText(it.nfcUid, 7, 2)}</span></div>
+    <p class="sub" style="margin:0">Serial <span class="mono">${maskText(it.serial, 4, 2)}</span>${it.note && it.note !== '-' ? ` ที่เก็บ ${esc(it.note)}` : ''}<br>อัปเดต ${esc(it.lastUpdated)}</p>
     <div class="foot">
       ${ev ? `<div class="at">${svg('truck')}<span class="truncate">อยู่ที่งาน ${esc(ev.title)}</span></div>` : ''}
       ${it.status === 'maintenance' ? ifCan('maintenance', btn) : ifCan('scan', btn)}
@@ -2215,7 +2462,7 @@ function renderLogs() {
       return `<div class="log t-${a.t}">
         <span class="s faint" style="white-space:nowrap">${esc(l.time)}</span>
         <span><span class="pill">${svg(a.icon)}${a.label}</span></span>
-        <div style="min-width:0"><p class="t${l.undone ? ' struck' : ''}">${esc(l.itemName)}${l.undone ? ' <span class="pill t-neutral" style="margin-left:6px">ยกเลิกแล้ว</span>' : ''}</p><p class="s"><span class="uid">${esc(l.nfcUid)}</span></p></div>
+        <div style="min-width:0"><p class="t${l.undone ? ' struck' : ''}">${esc(l.itemName)}${l.undone ? ' <span class="pill t-neutral" style="margin-left:6px">ยกเลิกแล้ว</span>' : ''}</p><p class="s"><span class="uid">${maskText(l.nfcUid, 7, 2)}</span></p></div>
         <p class="s" style="font-size:13.5px;color:var(--text-2)">${l.eventTitle && l.eventTitle !== '-' ? esc(l.eventTitle) : esc(l.detail)}${l.by ? `<br><span class="faint">โดย ${esc(l.by)}</span>` : ''}</p>
       </div>`;
     }).join('')}</div>` : `<div class="empty" style="margin:12px 0">${svg('history')}<b>ยังไม่มีรายการในหมวดนี้</b></div>`}
@@ -2237,14 +2484,25 @@ function setBusy(btn, on, label) {
   else { btn.textContent = btn.dataset.label || btn.textContent; btn.disabled = false; }
 }
 function setPwVisible(id, show) {
-  const i = $('#' + id), b = i.parentElement.querySelector('.pw-btn');
+  const i = $('#' + id);
+  if (!i) return;
+  const b = i.parentElement ? i.parentElement.querySelector('.pw-btn') : null;
   i.type = show ? 'text' : 'password';
-  b.setAttribute('aria-pressed', String(show)); b.setAttribute('aria-label', show ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน');
-  b.innerHTML = svg(show ? 'eyeOff' : 'eye');
+  if (b) {
+    b.setAttribute('aria-pressed', String(show));
+    b.setAttribute('aria-label', show ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน');
+    b.innerHTML = svg(show ? 'eyeOff' : 'eye');
+  }
 }
-function togglePw(id) { setPwVisible(id, $('#' + id).type === 'password'); }
+function togglePw(id) {
+  const i = $('#' + id);
+  if (i) setPwVisible(id, i.type === 'password');
+}
 function meter(input) {
-  const box = input.closest('.field').querySelector('.strength'); if (!box) return;
+  if (!input) return;
+  const field = input.closest('.field');
+  const box = field ? field.querySelector('.strength') : null;
+  if (!box) return;
   const s = input.value ? Math.max(1, pwScore(input.value)) : 0;
   box.dataset.s = s; box.querySelector('span').textContent = ['', 'อ่อน', 'พอใช้', 'ดี', 'แข็งแรง'][s];
 }
@@ -2256,12 +2514,11 @@ function enterAuth() {
   stopNfc(); closeMenu(); $('#toasts').replaceChildren();
   document.querySelectorAll('dialog[open]').forEach(d => { delete d.dataset.lock; d.close(); });
   document.body.dataset.view = 'auth';
-  $('#nfcGate').hidden = true;
   $('#auth').hidden = false;
   authMode = Auth.users.length ? 'login' : 'setup';
   renderAuth();
 }
-function leaveAuth() { clearInterval(lockTimer); $('#auth').hidden = true; }
+function leaveAuth() { clearInterval(lockTimer); document.body.dataset.view = 'app'; $('#auth').hidden = true; }
 function renderAuth() {
   themeIcons();
   const setup = authMode === 'setup';
@@ -2331,14 +2588,21 @@ async function handleSetup(e) {
 function afterLogin(u) {
   state.session = []; state.lastScan = null;
   leaveAuth();
+  const h = location.hash.slice(1);
+  state.tab = allowed(NAV.find(n => n.id === h)) ? h : 'dashboard';
+  renderApp();
+  window.scrollTo({ top: 0 });
   beep('success');
-  toast(`สวัสดี ${u.name}`, 'info', 'กรุณากดยืนยันอนุญาตเปิดใช้งาน NFC ก่อนเริ่มใช้งาน');
-  enterNfcGate('');
+  // พยายามเชื่อมต่อ NFC อัตโนมัติทันทีโดยไม่บล็อกการใช้งาน และไม่แจ้งเตือนรบกวน
+  connectPhoneNfc({ silent: true });
+  toast(`สวัสดี ${u.name}`, 'info', u.mustChange ? 'ตั้งรหัสผ่านใหม่ของคุณเองก่อนใช้งาน' : `เข้าสู่ระบบในฐานะ ${roleLabel(u)}`);
+  if (u.mustChange) openPassDlg(true);
 }
-function logout() {
+function logout(isAuto = false) {
+  if (!isAuto && Auth.user()) Security.log('info', 'ออกจากระบบ', `@${Auth.user().username}`);
   stopNfc(); Auth.logout(); state.session = []; state.lastScan = null; state.tab = 'dashboard';
   enterAuth();
-  toast('ออกจากระบบแล้ว', 'info');
+  if (!isAuto) toast('ออกจากระบบแล้ว', 'info');
 }
 function sessionCheck(fromStorage) {
   const inAuth = document.body.dataset.view === 'auth';
@@ -2346,7 +2610,7 @@ function sessionCheck(fromStorage) {
     enterAuth();
     toast('ออกจากระบบแล้ว', 'info', 'เซสชันหมดอายุหรือบัญชีถูกเปลี่ยนแปลง กรุณาเข้าสู่ระบบอีกครั้ง');
   } else if (!inAuth && fromStorage) {
-    if (state.nfcActive) renderApp(); else renderNfcGate();
+    renderApp();
   } else if (inAuth && fromStorage && (authMode === 'login') !== (Auth.users.length > 0)) {
     authMode = Auth.users.length ? 'login' : 'setup';
     renderAuth();
@@ -2356,14 +2620,15 @@ function sessionCheck(fromStorage) {
 /* ----- เมนูบัญชีมุมขวาบน ----- */
 function renderAccount() {
   const u = Auth.user(); if (!u) return;
-  const nfcStatus = state.nfcSimulated ? 'โหมดจำลอง NFC' : 'เชื่อมต่อ NFC แล้ว';
+  const nfcStatus = state.nfcActive ? 'เชื่อมต่อ NFC แล้ว' : 'ยืนยันเปิดใช้งาน NFC';
   $('#acctBtn').innerHTML = avatarHtml(u, true);
   $('#acctMenu').innerHTML = `
-    <div class="menu-head">${avatarHtml(u)}<div style="min-width:0"><b class="truncate">${esc(u.name)}</b><small>${esc(roleLabel(u))} @${esc(u.username)}</small></div></div>
-    <button class="menu-item" role="menuitem" onclick="closeMenu();enterNfcGate('ตัดการเชื่อมต่อ NFC แล้ว — ต้องเปิด NFC เพื่อใช้งาน')">${svg('nfc')}${nfcStatus} (รีเซ็ต)</button>
+    <div class="menu-head">${avatarHtml(u)}<div style="min-width:0"><b class="truncate">${esc(u.name)}</b><small>${esc(roleLabel(u))} @${maskText(u.username, 2, 1)}</small></div></div>
+    <button class="menu-item" role="menuitem" onclick="closeMenu();startNfc()">${svg('nfc')}${nfcStatus}</button>
+    <button class="menu-item" role="menuitem" onclick="closeMenu();togglePrivacyMask()">${svg(state.privacyMask ? 'eye' : 'eyeOff')}${state.privacyMask ? 'แสดงข้อมูลเต็มรูปแบบ' : 'เปิดโหมดซ่อนข้อมูลสำคัญ'}</button>
     <button class="menu-item" role="menuitem" onclick="openPassDlg()">${svg('lock')}เปลี่ยนรหัสผ่าน</button>
     ${u.role === 'owner' ? `<button class="menu-item" role="menuitem" onclick="closeMenu();goTo('settings')">${svg('users')}ตั้งค่าและผู้ใช้</button>` : ''}
-    <button class="menu-item danger" role="menuitem" onclick="logout()">${svg('logout')}ออกจากระบบ</button>`;
+    <button class="menu-item danger" role="menuitem" onclick="logout()">${svg('logout')}ล็อกหน้าจอ / ออกจากระบบ</button>`;
 }
 function toggleMenu() {
   const m = $('#acctMenu');
@@ -2384,7 +2649,9 @@ function openPassDlg(forced) {
   if (!Auth.user()) { enterAuth(); return; }
   closeMenu();
   const d = $('#dlgPass');
-  d.querySelector('form').reset(); meter($('#pwNew')); hideErr('pwErr');
+  d.querySelector('form').reset();
+  ['pwCur', 'pwNew', 'pwNew2'].forEach(id => setPwVisible(id, false));
+  meter($('#pwNew')); hideErr('pwErr');
   if (forced) d.dataset.lock = '1'; else delete d.dataset.lock;
   $('#pwNote').hidden = !forced; $('#pwClose').hidden = !!forced;
   const c = $('#pwCancel'); c.textContent = forced ? 'ออกจากระบบ' : 'ยกเลิก';
@@ -2423,7 +2690,7 @@ function renderSettings() {
           ${u.active ? '' : '<span class="pill t-bad">ปิดบัญชี</span>'}
           ${u.id === me.id ? '<span class="pill t-ok">คุณ</span>' : ''}
           ${u.mustChange ? '<span class="pill t-warn">รอตั้งรหัสใหม่</span>' : ''}</p>
-        <p class="hint"><span class="mono">@${esc(u.username)}</span> เข้าล่าสุด ${fmt(u.lastLogin)}</p>
+        <p class="hint"><span class="mono">@${maskText(u.username, 2, 1)}</span> เข้าล่าสุด ${fmt(u.lastLogin)}</p>
         <div class="perm-mini">${perms}</div>
       </div>
       <div class="uacts">
@@ -2436,15 +2703,60 @@ function renderSettings() {
     : ROLES[r].perms.map(p => `<span>${esc(PERMS.find(x => x.id === p).short)}</span>`).join('');
   const matrix = `<div class="roles">${['owner', 'manager', 'staff', 'viewer'].map(r => `
     <div class="role-item"><b>${ROLES[r].label}</b><p class="hint">${ROLES[r].desc}</p><div class="perm-mini">${chipsFor(r)}</div></div>`).join('')}</div>`;
+
+  const secTone = { info: 'neutral', warn: 'warn', danger: 'bad' };
+  const secRows = Security.logs.slice(0, 8).map(l => `
+    <div class="sec-log-item">
+      <span class="pill t-${secTone[l.level] || 'neutral'}">${esc(l.time.replace('วันนี้ ', ''))}</span>
+      <div style="min-width:0"><b style="display:block;font-weight:600">${esc(l.title)}</b><span class="hint truncate" style="display:block">${esc(l.detail)}</span></div>
+      <span class="faint mono" style="font-size:12px">@${esc(l.actor)}</span>
+    </div>`).join('');
+
   return `<div class="settings-grid">
-    <section class="card lift">
-      <div class="card-head"><h3 class="card-title">ผู้ใช้งาน <span class="pill t-neutral">${list.length}</span></h3><button class="btn btn-primary btn-sm" onclick="openUserDlg()">${svg('userPlus')}เพิ่มผู้ใช้</button></div>
-      <div class="users">${rows}</div>
-    </section>
+    <div style="display:grid;gap:16px">
+      <section class="card lift">
+        <div class="card-head"><h3 class="card-title">ผู้ใช้งาน <span class="pill t-neutral">${list.length}</span></h3><button class="btn btn-primary btn-sm" onclick="openUserDlg()">${svg('userPlus')}เพิ่มผู้ใช้</button></div>
+        <div class="users">${rows}</div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h3 class="card-title">${svg('shieldCheck')}บันทึกความปลอดภัยไซเบอร์</h3>
+          <span class="pill t-ok">AES-256 Active</span>
+        </div>
+        <div class="sec-badges">
+          <span class="pill t-ok">เข้ารหัสฐานข้อมูล AES-GCM</span>
+          <span class="pill t-ok">กรองโค้ดอันตรายแท็ก NFC</span>
+          <span class="pill t-ok">ผูกเซสชันเฉพาะอุปกรณ์</span>
+          <span class="pill t-ok">ป้องกันเดารหัส Brute-Force</span>
+        </div>
+        ${secRows ? `<div>${secRows}</div>` : `<p class="hint">ยังไม่มีเหตุการณ์ผิดปกติ</p>`}
+      </section>
+    </div>
+
     <div class="settings-side">
+      <section class="card">
+        <div class="card-head"><h3 class="card-title">${svg('shield')}นโยบายป้องกันข้อมูลรั่วไหล</h3></div>
+        <div style="display:grid;gap:12px">
+          <label class="switchrow">
+            <span><b>โหมดซ่อนข้อมูลสำคัญ (Privacy Mask)</b><small>ปิดบังรหัส NFC UID และ Serial ป้องกันคนแอบมองหน้างาน</small></span>
+            <input type="checkbox" class="switch" role="switch" ${state.privacyMask ? 'checked' : ''} onchange="togglePrivacyMask()">
+          </label>
+          <div class="field">
+            <label for="secIdleSelect">ล็อกหน้าจออัตโนมัติเมื่อไม่มีการใช้งาน</label>
+            <select class="select" id="secIdleSelect" onchange="Security.setIdleMinutes(this.value)">
+              ${[[5, '5 นาที'], [15, '15 นาที (แนะนำ)'], [30, '30 นาที'], [60, '1 ชั่วโมง'], [0, 'ปิดการล็อกอัตโนมัติ']].map(([m, label]) => `<option value="${m}" ${Security.idleMinutes === m ? 'selected' : ''}>${label}</option>`).join('')}
+            </select>
+          </div>
+          <button type="button" class="btn btn-tone t-bad btn-block" onclick="confirmDlg({title:'ล้างข้อมูลฉุกเฉินทั้งหมด',body:'ข้อมูลบัญชีผู้ใช้และการตั้งค่าในเครื่องนี้จะถูกลบถาวร ใช้ในกรณีเครื่องสูญหายหรือสงสัยว่าถูกเจาะระบบ',label:'ยืนยันล้างข้อมูล',run:()=>Security.emergencyWipe()})">
+            ${svg('trash')}ล้างข้อมูลฉุกเฉิน (Emergency Wipe)
+          </button>
+        </div>
+      </section>
+
       <section class="card"><div class="card-head"><h3 class="card-title">บทบาทและสิทธิ์</h3></div>${matrix}
         <p class="hint" style="margin-top:12px">ตอนเพิ่มหรือแก้ไขผู้ใช้ ติ๊กสิทธิ์ทีละข้อได้ บทบาทเป็นแค่ชุดสิทธิ์สำเร็จรูปให้เลือกเร็วขึ้น</p></section>
-      <div class="notice t-warn">${svg('info')}<p>บัญชีผู้ใช้เก็บไว้ในเบราว์เซอร์เครื่องนี้ ผู้ใช้ที่เพิ่มไว้ยังเข้าสู่ระบบจากมือถือเครื่องอื่นไม่ได้ จนกว่าจะเชื่อมฐานข้อมูลกลาง</p></div>
+      <div class="notice t-warn">${svg('info')}<p>ข้อมูลบัญชีและบันทึกความปลอดภัยถูกเข้ารหัสด้วยมาตรฐาน AES-GCM 256-bit ในเบราว์เซอร์เครื่องนี้</p></div>
     </div>
   </div>`;
 }
@@ -2490,8 +2802,16 @@ function genPass() {
     p = [...arr].map(n => A[n % A.length]).join('');
   } while (!(/[a-z]/.test(p) && /[A-Z]/.test(p) && /\d/.test(p)));
   const i = $('#usPass'); i.value = p; setPwVisible('usPass', true); meter(i);
-  const done = ok => toast('สุ่มรหัสผ่านแล้ว', 'success', ok ? 'คัดลอกไว้ในคลิปบอร์ดให้แล้ว นำไปส่งให้ผู้ใช้ได้เลย' : 'จดรหัสนี้ไว้ส่งให้ผู้ใช้ก่อนกดบันทึก');
-  try { navigator.clipboard.writeText(p).then(() => done(true), () => done(false)); } catch (e) { done(false); }
+  let copied = false;
+  try {
+    i.focus();
+    i.select();
+    copied = !!document.execCommand('copy');
+    i.setSelectionRange(p.length, p.length);
+  } catch (e) {
+    copied = false;
+  }
+  toast('สุ่มรหัสผ่านแล้ว', 'success', copied ? 'คัดลอกรหัสผ่านไว้ในคลิปบอร์ดแล้ว' : 'จดรหัสนี้ไว้ส่งให้ผู้ใช้ก่อนกดบันทึก');
 }
 async function submitUser(e) {
   e.preventDefault();
@@ -2545,29 +2865,55 @@ function renderPage() {
 }
 function renderApp() {
   if (!Auth.user()) { if (document.body.dataset.view !== 'auth') enterAuth(); return; }
-  if (!state.nfcActive) { enterNfcGate('ต้องเปิด NFC เพื่อใช้งาน'); return; }
   if (!allowed(NAV.find(n => n.id === state.tab))) state.tab = firstAllowedTab();
   renderChrome(); renderPage();
 }
 
-(function init() {
+(async function init() {
   document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = svg(el.dataset.icon); });
   $('#eqCat').innerHTML = Object.keys(CATS).map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
   try { $('#toasts').showPopover(); } catch (e) {}
+
+  // เริ่มต้นระบบเข้ารหัสและโหลดข้อมูลอย่างปลอดภัย
+  await VaultCrypto.init();
   Auth.load();
+  Security.load();
+  loadInventoryState();
+
+  // ตรวจจับการโต้ตอบเพื่อรีเซ็ตตัวนับ Idle Auto-Lock
+  ['pointerdown', 'keydown', 'scroll'].forEach(ev => {
+    document.addEventListener(ev, () => Security.touch(), { passive: true });
+  });
+
+  // ตรวจสอบสถานะ NFC ตั้งแต่แรก หากเปิดและได้รับสิทธิ์แล้วจะเชื่อมต่อเงียบๆ ทันทีโดยไม่แจ้งเตือน
+  probeAndAutoConnectNfc();
+
   const first = location.hash.slice(1);
   state.tab = NAV.some(n => n.id === first) ? first : 'dashboard';
-  if (Auth.user()) {
-    enterNfcGate('');
+  const u = Auth.user();
+  if (u) {
+    leaveAuth();
+    renderApp();
+    if (u.mustChange) openPassDlg(true);
   } else {
     enterAuth();
   }
-  window.addEventListener('storage', e => {
-    if (e.key !== null && e.key !== 'sp-users' && e.key !== 'sp-session') return;
-    Auth.load(); sessionCheck(true);
+  window.addEventListener('storage', async e => {
+    if (e.key !== null && !['sp-users', 'sp-session', 'sp-sec-logs', 'sp-sec-cfg', 'sp-inv'].includes(e.key)) return;
+    await VaultCrypto.init();
+    Auth.load(); Security.load(); loadInventoryState(); sessionCheck(true);
   });
-  setInterval(() => sessionCheck(false), 30000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) sessionCheck(false); });
+  setInterval(() => {
+    sessionCheck(false);
+    Security.checkIdle();
+  }, 15000);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      sessionCheck(false);
+      Security.checkIdle();
+      if (Auth.user() && !state.nfcActive) probeAndAutoConnectNfc();
+    }
+  });
 })();
 </script>
 </body>
