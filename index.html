@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>StagePulse | คลังอุปกรณ์แสง สี เสียง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script>
+  // ตั้งธีมก่อนวาดหน้า เพื่อไม่ให้จอกะพริบ
+  (function () {
+    try {
+      var t = localStorage.getItem('sp-theme');
+      if (!t) t = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+<style>
+/* =========================================================
+   TOKENS
+   พื้นหลังเป็นเทาอมฟ้า (hue 230) สีเด่นเป็นไซแอนจากแบรนด์เดิม
+   สีสถานะใช้ 3 สีแบบเจลไฟเวที: เขียว = พร้อม, เหลือง = ออกงาน, แดง = ซ่อม
+   ========================================================= */
+:root {
+  --font-sans: "IBM Plex Sans Thai", "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Bricolage Grotesque", "IBM Plex Sans Thai", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --r-sm: 10px; --r-md: 14px; --r-lg: 20px; --r-xl: 28px;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --sidebar-w: 264px;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: oklch(0.975 0.005 230);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.962 0.008 230);
+  --surface-3: oklch(0.932 0.012 230);
+  --line: oklch(0.905 0.012 230);
+  --line-strong: oklch(0.83 0.018 230);
+  --text: oklch(0.21 0.02 230);
+  --text-2: oklch(0.43 0.02 230);
+  --text-3: oklch(0.55 0.02 230);
+  --accent: oklch(0.5 0.13 225);
+  --accent-ink: oklch(1 0 0);
+  --ok: oklch(0.62 0.16 155);   --ok-ink: oklch(0.42 0.12 155);
+  --warn: oklch(0.78 0.15 80);  --warn-ink: oklch(0.47 0.11 65);
+  --bad: oklch(0.62 0.2 25);    --bad-ink: oklch(0.5 0.19 25);
+  --c-audio: oklch(0.55 0.16 275);
+  --c-lighting: oklch(0.6 0.2 350);
+  --c-other: oklch(0.5 0.02 230);
+  --glow: oklch(0.82 0.1 215 / .22);
+  --shadow: 0 1px 2px oklch(0.3 0.03 230 / .06), 0 14px 32px -18px oklch(0.3 0.04 230 / .28);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: oklch(0.15 0.012 230);
+  --surface: oklch(0.19 0.014 230);
+  --surface-2: oklch(0.225 0.016 230);
+  --surface-3: oklch(0.265 0.018 230);
+  --line: oklch(0.29 0.018 230);
+  --line-strong: oklch(0.4 0.02 230);
+  --text: oklch(0.96 0.006 230);
+  --text-2: oklch(0.78 0.012 230);
+  --text-3: oklch(0.65 0.014 230);
+  --accent: oklch(0.8 0.13 205);
+  --accent-ink: oklch(0.2 0.03 230);
+  --ok: oklch(0.78 0.17 155);   --ok-ink: oklch(0.86 0.14 155);
+  --warn: oklch(0.82 0.15 80);  --warn-ink: oklch(0.88 0.12 85);
+  --bad: oklch(0.7 0.19 25);    --bad-ink: oklch(0.8 0.14 25);
+  --c-audio: oklch(0.78 0.12 275);
+  --c-lighting: oklch(0.78 0.14 350);
+  --c-other: oklch(0.75 0.02 230);
+  --glow: oklch(0.6 0.12 215 / .24);
+  --shadow: 0 1px 0 oklch(1 0 0 / .04) inset, 0 18px 40px -22px oklch(0 0 0 / .7);
+}
+
+/* โทนสี: ใช้ร่วมกันทั้ง pill / ปุ่ม / toast / รายการ */
+.t-ok      { --t: var(--ok);     --ti: var(--ok-ink); }
+.t-warn    { --t: var(--warn);   --ti: var(--warn-ink); }
+.t-bad     { --t: var(--bad);    --ti: var(--bad-ink); }
+.t-accent  { --t: var(--accent); --ti: var(--accent); }
+.t-neutral { --t: var(--text-3); --ti: var(--text-2); }
+
+/* =========================================================
+   BASE
+   ========================================================= */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 90px; }
+body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100dvh;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(56rem 26rem at 88% -10%, var(--glow), transparent 70%);
+}
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+input, select, textarea { font: inherit; color: inherit; }
+ul { list-style: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+svg.i { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.skip { position: absolute; left: 12px; top: -64px; z-index: 100; background: var(--accent); color: var(--accent-ink); padding: 10px 14px; border-radius: 12px; font-weight: 600; }
+.skip:focus { top: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mono { font-family: var(--font-mono); }
+.muted { color: var(--text-2); }
+.faint { color: var(--text-3); }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row { display: flex; align-items: center; gap: 10px; }
+.row.wrap { flex-wrap: wrap; }
+.grow { flex: 1; min-width: 0; }
+.num { font-family: var(--font-display); font-variant-numeric: tabular-nums; letter-spacing: -.03em; }
+
+/* =========================================================
+   APP SHELL
+   ========================================================= */
+.app { position: relative; z-index: 1; display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); min-height: 100dvh; }
+
+.sidebar {
+  position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: 22px;
+  padding: 20px 14px 18px; border-right: 1px solid var(--line);
+  background: color-mix(in oklab, var(--bg) 72%, transparent); backdrop-filter: blur(18px);
+}
+.brand { display: flex; align-items: center; gap: 12px; padding: 4px 8px; }
+.brand-mark { width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; flex: none; background: var(--accent); color: var(--accent-ink); }
+.brand b { display: block; font-family: var(--font-display); font-size: 19px; font-weight: 700; letter-spacing: -.03em; line-height: 1.1; }
+.brand small { color: var(--text-3); font-size: 12.5px; }
+
+.nav { display: grid; gap: 4px; }
+.nav-item {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 46px; padding: 0 12px;
+  border-radius: 14px; color: var(--text-2); font-weight: 500; text-align: left;
+  transition: background .15s, color .15s;
+}
+.nav-item:hover { background: var(--surface-2); color: var(--text); }
+.nav-item[aria-current="page"] { background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
+.nav-item[aria-current="page"] svg { color: var(--accent); }
+.nav-badge {
+  margin-left: auto; min-width: 24px; height: 22px; padding: 0 7px; border-radius: 99px; display: grid; place-items: center;
+  font-size: 12px; font-weight: 600;
+  background: color-mix(in oklab, var(--t, var(--text-3)) 18%, transparent); color: var(--ti, var(--text-2));
+}
+.side-foot { margin-top: auto; }
+.reader {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px 14px; border-radius: 16px;
+  border: 1px solid var(--line); background: var(--surface); transition: border-color .15s;
+}
+.reader:hover { border-color: var(--line-strong); }
+.reader .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--t); box-shadow: 0 0 0 4px color-mix(in oklab, var(--t) 20%, transparent); flex: none; }
+.reader b { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.3; }
+.reader small { display: block; color: var(--text-3); font-size: 12px; line-height: 1.35; }
+
+.main { min-width: 0; display: flex; flex-direction: column; }
+.topbar {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px;
+  padding: 14px clamp(16px, 3vw, 32px);
+  background: color-mix(in oklab, var(--bg) 80%, transparent); backdrop-filter: blur(16px);
+}
+.titles { flex: 1; min-width: 0; }
+.titles h1 { font-size: clamp(18px, 2.4vw, 24px); font-weight: 700; letter-spacing: -.02em; line-height: 1.25; }
+.titles p { font-size: 13.5px; color: var(--text-3); }
+.top-actions { display: flex; align-items: center; gap: 6px; }
+.brand-mini { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); flex: none; }
+.page { width: 100%; max-width: 1280px; margin: 0 auto; padding: 8px clamp(16px, 3vw, 32px) 56px; }
+.page:focus { outline: none; }
+
+.tabbar {
+  display: none; position: fixed; z-index: 30; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
+  height: 68px; padding: 0 6px; border-radius: 26px; align-items: center;
+  grid-template-columns: 1fr 1fr 84px 1fr 1fr;
+  background: color-mix(in oklab, var(--surface) 88%, transparent); backdrop-filter: blur(22px) saturate(1.4);
+  border: 1px solid var(--line); box-shadow: 0 18px 40px -14px oklch(0 0 0 / .5);
+}
+.tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 56px; border-radius: 16px; font-size: 11.5px; font-weight: 500; color: var(--text-3); position: relative; }
+.tab[aria-current="page"] { color: var(--accent); font-weight: 600; }
+.tab-dot { position: absolute; top: 8px; left: calc(50% + 8px); width: 9px; height: 9px; border-radius: 50%; background: var(--bad); box-shadow: 0 0 0 2px var(--surface); }
+.tab-scan {
+  justify-self: center; width: 64px; height: 64px; margin-top: -28px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent); color: var(--accent-ink);
+  box-shadow: 0 0 0 6px var(--bg), 0 12px 26px -8px color-mix(in oklab, var(--accent) 75%, transparent);
+  transition: transform .15s var(--ease);
+}
+.tab-scan:active { transform: scale(.94); }
+.tab-scan svg { width: 28px; height: 28px; }
+
+@media (max-width: 899px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .sidebar, .desk-only { display: none !important; }
+  .tabbar { display: grid; }
+  .page { padding-bottom: 128px; }
+}
+@media (min-width: 900px) { .mob-only { display: none !important; } }
+
+/* =========================================================
+   COMPONENTS
+   ========================================================= */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 22px; min-width: 0; }
+.card.lift { box-shadow: var(--shadow); }
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.card-title { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+.link-btn { color: var(--accent); font-weight: 600; font-size: 13.5px; padding: 8px 4px; }
+.link-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px;
+  border-radius: 14px; font-weight: 600; font-size: 14.5px; white-space: nowrap;
+  background: var(--surface-2); color: var(--text); border: 1px solid var(--line);
+  transition: transform .12s var(--ease), background .15s, border-color .15s;
+}
+.btn:hover { background: var(--surface-3); }
+.btn:active { transform: scale(.97); }
+.btn svg { width: 18px; height: 18px; }
+.btn-primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.btn-primary:hover { background: color-mix(in oklab, var(--accent) 86%, var(--text)); }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--text-2); }
+.btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+.btn-tone { background: color-mix(in oklab, var(--t) 15%, transparent); color: var(--ti); border-color: color-mix(in oklab, var(--t) 32%, transparent); }
+.btn-tone:hover { background: color-mix(in oklab, var(--t) 25%, transparent); }
+.btn-sm { min-height: 40px; padding: 0 14px; font-size: 13.5px; border-radius: 12px; }
+.btn-icon { width: 44px; padding: 0; }
+.btn-block { width: 100%; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 99px;
+  font-size: 12.5px; font-weight: 600; white-space: nowrap;
+  background: color-mix(in oklab, var(--t) 15%, transparent); color: var(--ti);
+}
+.pill svg { width: 14px; height: 14px; }
+
+.tile {
+  --c: var(--c-other);
+  width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; flex: none;
+  background: color-mix(in oklab, var(--c) 15%, transparent); color: var(--c);
+}
+.tile[data-k="audio"] { --c: var(--c-audio); }
+.tile[data-k="lighting"] { --c: var(--c-lighting); }
+.tile.sm { width: 36px; height: 36px; border-radius: 12px; }
+.tile.tone { background: color-mix(in oklab, var(--t) 16%, transparent); color: var(--ti); }
+
+.uid {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; padding: 3px 9px; border-radius: 9px;
+  font-family: var(--font-mono); font-size: 12px; color: var(--text-2);
+  background: var(--surface-2); border: 1px solid var(--line);
+}
+.uid svg { width: 13px; height: 13px; color: var(--accent); }
+
+.field { display: grid; gap: 6px; }
+.field > label, .label { font-size: 13px; font-weight: 600; color: var(--text-2); }
+.input, .select {
+  width: 100%; min-height: 46px; padding: 0 14px; border-radius: 14px; color: var(--text);
+  background-color: var(--surface-2); border: 1px solid var(--line);
+  transition: border-color .15s, box-shadow .15s;
+}
+.input::placeholder { color: var(--text-3); }
+.input:focus, .select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 22%, transparent); }
+.select {
+  appearance: none; -webkit-appearance: none; padding-right: 40px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b95a5' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center;
+}
+.search { position: relative; }
+.search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-3); pointer-events: none; }
+.search .input { padding-left: 42px; }
+
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 18px; background: var(--surface-2); border: 1px solid var(--line); }
+.seg button { min-height: 44px; padding: 0 6px; border-radius: 14px; font-weight: 600; font-size: 14px; color: var(--text-2); transition: background .15s, color .15s; }
+.seg button:hover { color: var(--text); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--mci, var(--text)); box-shadow: inset 0 0 0 1px var(--line-strong); }
+
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; margin: -2px; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: 99px; white-space: nowrap;
+  border: 1px solid var(--line); background: var(--surface); color: var(--text-2); font-weight: 600; font-size: 13.5px;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.chip:hover { border-color: var(--line-strong); color: var(--text); }
+.chip[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
+.chip .n { font-size: 12px; font-weight: 600; opacity: .65; }
+
+.meter { height: 8px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+.meter > i { display: block; height: 100%; border-radius: 99px; background: var(--c, var(--accent)); transition: width .5s var(--ease); }
+.meter.audio { --c: var(--c-audio); } .meter.lighting { --c: var(--c-lighting); } .meter.other { --c: var(--c-other); }
+.meter.done > i { background: var(--ok); }
+
+.list { display: grid; gap: 8px; }
+.row-item { display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 16px; background: var(--surface-2); min-width: 0; border: 1px solid transparent; }
+button.row-item { width: 100%; text-align: left; transition: border-color .15s, background .15s; }
+button.row-item:hover { border-color: var(--line-strong); background: var(--surface-3); }
+.row-item .t { font-weight: 600; font-size: 14.5px; line-height: 1.35; }
+.row-item .s { font-size: 12.5px; color: var(--text-3); line-height: 1.4; }
+
+.empty {
+  display: grid; place-items: center; gap: 8px; text-align: center; padding: 28px 18px; color: var(--text-3);
+  border: 1px dashed var(--line-strong); border-radius: 20px; font-size: 14px;
+}
+.empty b { color: var(--text-2); font-size: 15px; }
+.empty svg { width: 26px; height: 26px; }
+
+.meta { display: grid; gap: 8px; color: var(--text-2); font-size: 13.5px; }
+.meta li { display: flex; gap: 10px; align-items: flex-start; }
+.meta svg { width: 16px; height: 16px; margin-top: 3px; color: var(--text-3); }
+
+.acts { display: grid; }
+.act { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); }
+.acts > .act:first-child { border-top: 0; padding-top: 0; }
+.act .t { font-weight: 600; font-size: 14.5px; line-height: 1.35; }
+.act .s { font-size: 12.5px; color: var(--text-3); line-height: 1.4; }
+.act .when { font-size: 12.5px; color: var(--text-3); white-space: nowrap; }
+.struck { text-decoration: line-through; opacity: .55; }
+
+/* bento */
+.bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+.span-4 { grid-column: span 4; } .span-5 { grid-column: span 5; } .span-7 { grid-column: span 7; } .span-8 { grid-column: span 8; }
+@media (max-width: 1100px) { .span-4, .span-5, .span-7, .span-8 { grid-column: span 12; } }
+
+/* =========================================================
+   DASHBOARD
+   ========================================================= */
+.hero { display: flex; flex-direction: column; gap: 24px; padding: 28px; border-radius: 32px; }
+.hero-title { font-size: clamp(24px, 3.2vw, 34px); font-weight: 600; line-height: 1.25; letter-spacing: -.02em; margin-top: 2px; }
+.hero-title .num { font-size: 1.55em; font-weight: 700; margin: 0 .06em; }
+.stackbar { display: flex; gap: 4px; height: 18px; }
+.stackbar i { display: block; border-radius: 99px; min-width: 12px; }
+.seg-ok { background: var(--ok); } .seg-warn { background: var(--warn); } .seg-bad { background: var(--bad); }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.stat { display: grid; gap: 2px; text-align: left; padding: 6px 16px; border-left: 1px solid var(--line); }
+.stat:first-child { border-left: 0; padding-left: 0; }
+.stat-label { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 500; color: var(--text-2); }
+.stat .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--t); flex: none; }
+.stat-num { font-family: var(--font-display); font-size: clamp(32px, 4.4vw, 48px); font-weight: 700; letter-spacing: -.04em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat-hint { font-size: 12.5px; font-weight: 500; color: var(--text-3); transition: color .15s; }
+.stat:hover .stat-hint { color: var(--accent); }
+
+.ring { position: relative; width: 68px; height: 68px; flex: none; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 7; stroke-linecap: round; }
+.ring .bg { stroke: var(--surface-3); }
+.ring .fg { stroke: var(--accent); transition: stroke-dashoffset .6s var(--ease); }
+.ring.done .fg { stroke: var(--ok); }
+.ring b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 17px; letter-spacing: -.02em; }
+.next { display: flex; flex-direction: column; gap: 16px; }
+.next-top { display: flex; align-items: center; gap: 16px; }
+.next h4 { font-size: 17px; font-weight: 600; line-height: 1.35; margin-top: 6px; }
+
+/* =========================================================
+   SCAN
+   ========================================================= */
+.scan-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 16px; align-items: start; }
+@media (max-width: 1000px) { .scan-grid { grid-template-columns: minmax(0, 1fr); } }
+.scan-side { display: grid; gap: 16px; }
+.scanner { --mc: var(--accent); --mci: var(--accent); --on-mc: var(--accent-ink); display: grid; gap: 18px; padding: 22px; text-align: center; overflow: hidden; }
+.scanner[data-mode="checkout"] { --mc: var(--warn); --mci: var(--warn-ink); }
+.scanner[data-mode="checkin"]  { --mc: var(--ok);   --mci: var(--ok-ink); }
+.scanner[data-mode="register"] { --mc: var(--c-lighting); --mci: var(--c-lighting); }
+html[data-theme="light"] .scanner[data-mode="checkout"] { --on-mc: oklch(0.25 0.06 70); }
+.mode-desc { font-size: 14px; color: var(--text-2); }
+.target { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 16px; border-radius: 18px; background: var(--surface-2); border: 1px solid var(--line); text-align: left; }
+.target > span { font-size: 13.5px; font-weight: 600; color: var(--text-2); white-space: nowrap; display: flex; gap: 8px; align-items: center; }
+.target .select { border: 0; background-color: transparent; font-weight: 600; min-height: 42px; }
+.target .select:focus { box-shadow: none; }
+
+.pulse { position: relative; width: 190px; height: 190px; margin: 6px auto 0; display: grid; place-items: center; }
+.pulse .ring-w { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--mc); opacity: 0; animation: ripple 3.6s var(--ease) infinite; }
+.pulse .ring-w:nth-child(2) { animation-delay: 1.2s; }
+.pulse .ring-w:nth-child(3) { animation-delay: 2.4s; }
+.scanner[data-live="true"] .ring-w { animation-duration: 2.2s; }
+.pulse-btn {
+  position: relative; z-index: 1; width: 116px; height: 116px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--mc); color: var(--on-mc);
+  box-shadow: 0 0 0 10px color-mix(in oklab, var(--mc) 16%, transparent), 0 18px 40px -12px color-mix(in oklab, var(--mc) 70%, transparent);
+  transition: transform .15s var(--ease);
+}
+.pulse-btn:hover { transform: scale(1.04); }
+.pulse-btn:active { transform: scale(.96); }
+.pulse-btn svg { width: 48px; height: 48px; stroke-width: 1.7; }
+.live-line { font-size: 14px; font-weight: 500; color: var(--text-2); max-width: 36ch; margin: 0 auto; }
+.live-line b { color: var(--mci); font-weight: 600; }
+
+.result {
+  display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 22px; text-align: left;
+  background: color-mix(in oklab, var(--t) 11%, var(--surface-2)); border: 1px solid color-mix(in oklab, var(--t) 32%, transparent);
+  animation: pop .35s var(--ease);
+}
+.result .rt { width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; flex: none; background: color-mix(in oklab, var(--t) 22%, transparent); color: var(--ti); }
+.result b { display: block; font-size: 15px; font-weight: 600; color: var(--ti); line-height: 1.3; }
+.result .n { font-weight: 600; line-height: 1.35; }
+.result .s { font-size: 12.5px; color: var(--text-2); line-height: 1.4; }
+.result.empty-r { background: var(--surface-2); border: 1px dashed var(--line-strong); animation: none; color: var(--text-3); }
+.result.empty-r b { color: var(--text-2); }
+
+.tally { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.tally > div { padding: 12px 14px; border-radius: 16px; background: var(--surface-2); }
+.tally .num { display: block; font-size: 30px; font-weight: 700; line-height: 1.1; }
+.tally small { font-size: 13px; color: var(--text-2); font-weight: 500; }
+.sim { display: grid; gap: 8px; max-height: 380px; overflow: auto; padding-right: 4px; margin-top: 12px; }
+.manual { display: flex; gap: 8px; }
+
+/* =========================================================
+   EVENTS
+   ========================================================= */
+.split { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 16px; align-items: start; }
+.ev-col { display: grid; gap: 12px; }
+.ev-list { display: grid; gap: 10px; }
+.ev { display: grid; gap: 10px; width: 100%; text-align: left; padding: 16px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line); transition: border-color .15s, box-shadow .15s; }
+.ev:hover { border-color: var(--line-strong); }
+.ev[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 18%, transparent); }
+.ev .t { font-weight: 600; font-size: 15px; line-height: 1.35; }
+.ev .s { font-size: 12.5px; color: var(--text-3); }
+.ev-detail { display: grid; gap: 16px; min-width: 0; }
+.ev-head { display: flex; gap: 20px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; }
+.ev-head h2 { font-size: clamp(20px, 2.6vw, 26px); font-weight: 700; letter-spacing: -.02em; line-height: 1.3; margin: 8px 0 12px; }
+.quota { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--line); }
+.quota .q-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; margin-bottom: 8px; }
+.quota .q-top span:first-child { color: var(--text-2); font-weight: 500; }
+.quota .q-top b { font-family: var(--font-display); font-variant-numeric: tabular-nums; font-weight: 700; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1100px) { .two { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1000px) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .ev-list { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px; margin: -2px; scrollbar-width: none; }
+  .ev-list::-webkit-scrollbar { display: none; }
+  .ev-list .ev { flex: 0 0 78%; max-width: 320px; scroll-snap-align: start; }
+}
+@media (max-width: 640px) { .quota { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
+
+/* =========================================================
+   INVENTORY
+   ========================================================= */
+.toolbar { display: grid; gap: 12px; margin-bottom: 16px; }
+.controls { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 10px; align-items: center; }
+@media (max-width: 1100px) { .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } .controls .search { grid-column: 1 / -1; } .controls .btn { grid-column: 1 / -1; } }
+.grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.item { min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); transition: border-color .15s, transform .2s var(--ease); }
+.item:hover { border-color: var(--line-strong); transform: translateY(-2px); }
+.item h3 { font-size: 15.5px; font-weight: 600; line-height: 1.4; }
+.item .sub { font-size: 12.5px; color: var(--text-3); line-height: 1.45; margin-top: 2px; }
+.item .foot { margin-top: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.at { min-width: 0; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; font-size: 13px; background: color-mix(in oklab, var(--warn) 12%, transparent); color: var(--warn-ink); }
+.at svg { width: 16px; height: 16px; flex: none; }
+.at span { min-width: 0; }
+
+/* =========================================================
+   LOGS
+   ========================================================= */
+.logs { display: grid; }
+.log { display: grid; grid-template-columns: 150px 150px minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px 4px; border-top: 1px solid var(--line); }
+.logs > .log:first-child { border-top: 0; }
+.log .t { font-weight: 600; font-size: 14.5px; line-height: 1.35; }
+.log .s { font-size: 12.5px; color: var(--text-3); }
+@media (max-width: 899px) {
+  .log { grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; align-items: start; }
+  .log > :nth-child(1) { grid-column: 2; grid-row: 1; justify-self: end; }
+  .log > :nth-child(2) { grid-column: 1; grid-row: 1; }
+  .log > :nth-child(3) { grid-column: 1 / -1; }
+  .log > :nth-child(4) { grid-column: 1 / -1; }
+}
+
+/* =========================================================
+   DIALOG (native <dialog> : โฟกัสและ Esc ทำงานเอง)
+   ========================================================= */
+dialog {
+  border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: var(--r-xl); padding: 0;
+  width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); margin: auto; overflow: auto;
+  box-shadow: 0 40px 90px -30px oklch(0 0 0 / .7);
+  opacity: 0; transform: translateY(16px) scale(.98);
+  transition: opacity .2s, transform .25s var(--ease), overlay .25s allow-discrete, display .25s allow-discrete;
+}
+dialog[open] { opacity: 1; transform: none; }
+@starting-style { dialog[open] { opacity: 0; transform: translateY(16px) scale(.98); } }
+dialog::backdrop { background: oklch(0.1 0.02 230 / .62); backdrop-filter: blur(6px); opacity: 0; transition: opacity .2s, overlay .2s allow-discrete, display .2s allow-discrete; }
+dialog[open]::backdrop { opacity: 1; }
+@starting-style { dialog[open]::backdrop { opacity: 0; } }
+@media (max-width: 640px) {
+  dialog { margin: auto 0 0; width: 100%; max-width: none; max-height: 92dvh; border-radius: var(--r-xl) var(--r-xl) 0 0; padding-bottom: env(safe-area-inset-bottom); }
+}
+.dlg-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; padding: 18px 20px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.dlg-head h2 { flex: 1; font-size: 17px; font-weight: 600; line-height: 1.35; }
+.dlg-body { display: grid; gap: 16px; padding: 20px; }
+.dlg-foot { position: sticky; bottom: 0; display: flex; gap: 10px; justify-content: flex-end; padding: 16px 20px; background: var(--surface); border-top: 1px solid var(--line); }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-grid .full { grid-column: 1 / -1; }
+.form-grid.three { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 520px) { .form-grid:not(.three) { grid-template-columns: 1fr; } }
+.pair { display: grid; gap: 10px; padding: 14px; border-radius: 18px; background: var(--surface-2); border: 1px solid var(--line); }
+.pair .row { justify-content: space-between; }
+.pair-row { display: flex; gap: 8px; }
+@media (max-width: 520px) { .pair-row { flex-direction: column; } }
+.choice { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 16px; border-radius: 18px; background: color-mix(in oklab, var(--t) 10%, transparent); border: 1px solid color-mix(in oklab, var(--t) 36%, transparent); transition: background .15s, transform .12s var(--ease); }
+.choice:hover { background: color-mix(in oklab, var(--t) 19%, transparent); }
+.choice:active { transform: scale(.985); }
+.choice b { display: block; font-size: 15px; color: var(--ti); line-height: 1.35; }
+.choice span { font-size: 13px; color: var(--text-2); }
+
+/* =========================================================
+   TOAST (อยู่ใน top layer เพื่อให้เห็นเหนือ dialog)
+   ========================================================= */
+.toasts { position: fixed; inset: auto 20px 20px auto; margin: 0; padding: 0; border: 0; background: transparent; overflow: visible; width: min(400px, calc(100vw - 32px)); height: auto; display: grid; gap: 10px; pointer-events: none; color: var(--text); }
+.toast { pointer-events: auto; display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border-radius: 20px; background: var(--surface); border: 1px solid var(--line-strong); box-shadow: 0 20px 44px -16px oklch(0 0 0 / .55); animation: toastIn .3s var(--ease); transition: opacity .25s, transform .25s; }
+.toast.out { opacity: 0; transform: translateY(8px); }
+.toast .ti { width: 38px; height: 38px; border-radius: 13px; display: grid; place-items: center; flex: none; background: color-mix(in oklab, var(--t) 18%, transparent); color: var(--ti); }
+.toast .tb { flex: 1; min-width: 0; }
+.toast .tt { font-weight: 600; font-size: 14.5px; line-height: 1.35; }
+.toast .ts { font-size: 12.5px; color: var(--text-2); line-height: 1.4; }
+@media (max-width: 899px) { .toasts { inset: auto 16px calc(104px + env(safe-area-inset-bottom)) 16px; width: auto; } }
+
+/* =========================================================
+   MOTION (ตอบสนองการกดของผู้ใช้เท่านั้น)
+   ========================================================= */
+@keyframes ripple { 0% { transform: scale(.6); opacity: .55; } 100% { transform: scale(1.12); opacity: 0; } }
+@keyframes pop { 0% { transform: scale(.97); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes toastIn { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .pulse .ring-w { display: none; }
+}
+@media (max-width: 520px) {
+  .card { padding: 18px; border-radius: 24px; }
+  .hero { padding: 22px; border-radius: 28px; }
+  .stat { padding: 6px 10px; }
+  .stat-label { font-size: 12.5px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#appContent">ข้ามไปยังเนื้อหา</a>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark"><span data-icon="nfc"></span></div>
+      <div><b>StagePulse</b><small>คลังแสง สี เสียง</small></div>
+    </div>
+    <nav class="nav" id="sideNav" aria-label="เมนูหลัก"></nav>
+    <div class="side-foot" id="sideFoot"></div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="brand-mini mob-only"><span data-icon="nfc"></span></div>
+      <div class="titles">
+        <h1 id="pageTitle"></h1>
+        <p id="pageSub" class="truncate"></p>
+      </div>
+      <div class="top-actions">
+        <button class="btn btn-icon btn-ghost" id="soundBtn" onclick="toggleSound()" aria-label="เปิดหรือปิดเสียงเตือน"></button>
+        <button class="btn btn-icon btn-ghost" id="themeBtn" onclick="toggleTheme()" aria-label="สลับธีมสว่างหรือมืด"></button>
+        <button class="btn btn-primary desk-only" id="topScan" onclick="goTo('scan')"><span data-icon="scan"></span>สแกน NFC</button>
+      </div>
+    </header>
+    <main class="page" id="appContent" tabindex="-1"></main>
+  </div>
+</div>
+
+<nav class="tabbar" id="tabbar" aria-label="เมนูหลักบนมือถือ"></nav>
+
+<!-- ลงทะเบียนอุปกรณ์ + ผูกแท็ก NFC -->
+<dialog id="dlgEquip" aria-labelledby="eqTitle">
+  <form onsubmit="submitEquip(event)" autocomplete="off">
+    <div class="dlg-head">
+      <span class="tile sm tone t-accent" data-icon="plus"></span>
+      <h2 id="eqTitle">เพิ่มอุปกรณ์ใหม่และผูกแท็ก NFC</h2>
+      <button type="button" class="btn btn-icon btn-ghost" onclick="closeDlg('dlgEquip')" aria-label="ปิด"><span data-icon="x"></span></button>
+    </div>
+    <div class="dlg-body">
+      <div class="pair">
+        <div class="row">
+          <label class="label" for="eqUid">แท็ก NFC ของอุปกรณ์นี้</label>
+          <span id="eqBadge" class="pill t-warn">รอแท็ก</span>
+        </div>
+        <div class="pair-row">
+          <input class="input mono" id="eqUid" placeholder="แตะแท็กที่ตัวอ่าน หรือพิมพ์รหัส" oninput="syncUidBadge()">
+          <button type="button" class="btn btn-sm" onclick="simulateNewTag()" style="min-height:46px"><span data-icon="nfc"></span>จำลองแท็กใหม่</button>
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="field full">
+          <label for="eqName">ชื่อและรุ่นอุปกรณ์</label>
+          <input class="input" id="eqName" required placeholder="เช่น Moving Head Beam 380W หรือลำโพง Line Array K2">
+        </div>
+        <div class="field">
+          <label for="eqCat">หมวดหมู่</label>
+          <select class="select" id="eqCat"></select>
+        </div>
+        <div class="field">
+          <label for="eqSerial">Serial No. (ถ้ามี)</label>
+          <input class="input mono" id="eqSerial" placeholder="เช่น SN-2026-089">
+        </div>
+        <div class="field full">
+          <label for="eqNote">ที่เก็บหรือหมายเหตุ</label>
+          <input class="input" id="eqNote" placeholder="เช่น แร็คคู่ A1 พร้อมสาย PowerCon">
+        </div>
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn" onclick="closeDlg('dlgEquip')">ยกเลิก</button>
+      <button type="submit" class="btn btn-primary">บันทึกอุปกรณ์</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- สร้างรายการออกงาน -->
+<dialog id="dlgEvent" aria-labelledby="evTitle">
+  <form onsubmit="submitEvent(event)" autocomplete="off">
+    <div class="dlg-head">
+      <span class="tile sm tone t-accent" data-icon="calendar"></span>
+      <h2 id="evTitle">สร้างรายการออกงาน</h2>
+      <button type="button" class="btn btn-icon btn-ghost" onclick="closeDlg('dlgEvent')" aria-label="ปิด"><span data-icon="x"></span></button>
+    </div>
+    <div class="dlg-body">
+      <div class="form-grid">
+        <div class="field full">
+          <label for="evName">ชื่องาน</label>
+          <input class="input" id="evName" required placeholder="เช่น Chiang Mai Countdown Concert 2026">
+        </div>
+        <div class="field">
+          <label for="evVenue">สถานที่</label>
+          <input class="input" id="evVenue" required placeholder="เช่น ศูนย์ประชุมนานาชาติฯ">
+        </div>
+        <div class="field">
+          <label for="evDate">วันที่ออกงาน</label>
+          <input class="input" type="date" id="evDate" required>
+        </div>
+        <div class="field full">
+          <label for="evLead">หัวหน้าทีมหน้างาน</label>
+          <input class="input" id="evLead" placeholder="เช่น ช่างต้น (เสียง) และพี่บอย (ไฟ)">
+        </div>
+      </div>
+      <div>
+        <p class="label" style="margin-bottom:8px">จำนวนอุปกรณ์ที่ต้องใช้ (ชิ้น)</p>
+        <div class="form-grid three">
+          <div class="field"><label for="evAudio">ระบบเสียง</label><input class="input" type="number" id="evAudio" min="0" value="4" inputmode="numeric"></div>
+          <div class="field"><label for="evLight">ระบบไฟ</label><input class="input" type="number" id="evLight" min="0" value="6" inputmode="numeric"></div>
+          <div class="field"><label for="evOther">อื่นๆ</label><input class="input" type="number" id="evOther" min="0" value="2" inputmode="numeric"></div>
+        </div>
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn" onclick="closeDlg('dlgEvent')">ยกเลิก</button>
+      <button type="submit" class="btn btn-primary">สร้างรายการออกงาน</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ตรวจสภาพตอนรับคืน -->
+<dialog id="dlgReturn" aria-labelledby="rtTitle">
+  <div class="dlg-head">
+    <span class="tile sm tone t-ok" data-icon="packageCheck"></span>
+    <h2 id="rtTitle">รับคืนเข้าคลัง</h2>
+    <button type="button" class="btn btn-icon btn-ghost" onclick="closeDlg('dlgReturn')" aria-label="ปิด"><span data-icon="x"></span></button>
+  </div>
+  <div class="dlg-body">
+    <div>
+      <p class="t" id="returnItem" style="font-weight:600"></p>
+      <p class="muted" style="font-size:13.5px;margin-top:2px">ตรวจสภาพอุปกรณ์ก่อนเก็บเข้าชั้น แล้วเลือกผลการตรวจ</p>
+    </div>
+    <button class="choice t-ok" onclick="confirmReturn('normal')">
+      <span class="tile tone" data-icon="checkCircle" style="flex:none"></span>
+      <div><b>สภาพปกติ พร้อมใช้งาน</b><span>กลับเป็น "พร้อมใช้งาน" ทันที</span></div>
+    </button>
+    <button class="choice t-bad" onclick="confirmReturn('maintenance')">
+      <span class="tile tone" data-icon="wrench" style="flex:none"></span>
+      <div><b>ชำรุด ต้องส่งซ่อม</b><span>ล็อกไว้ ไม่ให้เบิกออกงานจนกว่าจะซ่อมเสร็จ</span></div>
+    </button>
+  </div>
+  <div class="dlg-foot">
+    <button type="button" class="btn" onclick="closeDlg('dlgReturn')">ยกเลิกการสแกน</button>
+  </div>
+</dialog>
+
+<div class="toasts" id="toasts" popover="manual" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================
+1. ICONS (inline SVG ใช้ได้แม้ไม่มีอินเทอร์เน็ต)
+   ========================================================= */
+const ICONS = {
+  dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/>',
+  events: '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+  box: '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="m7.5 4.27 9 5.15"/>',
+  packageCheck: '<path d="m16 16 2 2 4-4"/><path d="M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/><path d="m7.5 4.27 9 5.15"/><path d="M3.29 7 12 12l8.71-5"/><path d="M12 22V12"/>',
+  history: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+  nfc: '<path d="M6 8.32a7.43 7.43 0 0 1 0 7.36"/><path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58"/><path d="M12.91 4.1a15.91 15.91 0 0 1 .01 15.8"/><path d="M16.37 2a20.16 20.16 0 0 1 0 20"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  checkCircle: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+  truck: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+  volume: '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>',
+  volumeOff: '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/>',
+  arrowUpRight: '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+  arrowDownLeft: '<path d="M17 7 7 17"/><path d="M17 17H7V7"/>',
+  undo: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>',
+  tag: '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5"/>',
+  alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  speaker: '<rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="14" r="4"/><path d="M12 6h.01"/>',
+  zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+  monitor: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
+  layers: '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
+  plug: '<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
+  pin: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  keyboard: '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01"/><path d="M10 8h.01"/><path d="M14 8h.01"/><path d="M18 8h.01"/><path d="M8 12h.01"/><path d="M12 12h.01"/><path d="M16 12h.01"/><path d="M7 16h10"/>'
+};
+function svg(name) { return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`; }
+
+/* =========================================================
+2. ข้อมูลตัวอย่าง & ค่าคงที่
+   ========================================================= */
+const CATS = {
+  'ระบบเสียง (Audio)':        { key: 'audio',    icon: 'speaker', label: 'ระบบเสียง' },
+  'ระบบไฟ (Lighting)':        { key: 'lighting', icon: 'zap',     label: 'ระบบไฟ' },
+  'ภาพ & จอ LED (Visual)':    { key: 'other',    icon: 'monitor', label: 'ภาพและจอ LED' },
+  'เวที & โครงสร้าง (Truss)': { key: 'other',    icon: 'layers',  label: 'เวทีและโครงสร้าง' },
+  'สายสัญญาณ & Power':        { key: 'other',    icon: 'plug',    label: 'สายสัญญาณและไฟ' }
+};
+const STATUS = {
+  available:   { label: 'พร้อมใช้งาน', t: 'ok',   icon: 'checkCircle' },
+  out:         { label: 'ออกงานอยู่',   t: 'warn', icon: 'truck' },
+  maintenance: { label: 'ส่งซ่อม',      t: 'bad',  icon: 'wrench' }
+};
+const ACTIONS = {
+  CHECKOUT:    { label: 'เบิกออกงาน',     done: 'เบิกออกงานแล้ว',         t: 'warn',    icon: 'arrowUpRight' },
+  CHECKIN:     { label: 'รับคืนเข้าคลัง', done: 'รับคืนเข้าคลังแล้ว',     t: 'ok',      icon: 'arrowDownLeft' },
+  MAINTENANCE: { label: 'ส่งซ่อม',        done: 'รับคืนและส่งซ่อมแล้ว',   t: 'bad',     icon: 'wrench' },
+  REGISTER:    { label: 'ผูกแท็กใหม่',    done: 'ผูกแท็กใหม่แล้ว',        t: 'accent',  icon: 'tag' },
+  UNDO:        { label: 'ยกเลิกรายการ',   done: 'ยกเลิกรายการแล้ว',       t: 'neutral', icon: 'undo' }
+};
+const MODES = {
+  auto:     { label: 'อัตโนมัติ',  desc: 'ของอยู่ในคลังจะเบิกออก ของที่ออกงานอยู่จะรับคืน ระบบสลับให้เอง' },
+  checkout: { label: 'เบิกออก',    desc: 'แตะทุกชิ้นที่กำลังขึ้นรถ เพื่อบันทึกว่าออกงาน' },
+  checkin:  { label: 'รับคืน',     desc: 'แตะทุกชิ้นที่กลับจากงาน แล้วตรวจสภาพก่อนเก็บเข้าคลัง' },
+  register: { label: 'เพิ่มแท็ก',  desc: 'แตะแท็ก NFC เปล่า เพื่อเพิ่มอุปกรณ์ใหม่เข้าระบบ' }
+};
+const NAV = [
+  { id: 'dashboard', label: 'ภาพรวมคลัง',    short: 'ภาพรวม', icon: 'dashboard', title: 'ภาพรวมคลัง',        sub: '' },
+  { id: 'scan',      label: 'สแกน NFC',      short: 'สแกน',   icon: 'scan',      title: 'สแกน NFC',          sub: 'แตะแท็กเพื่อเบิกออก รับคืน หรือเพิ่มอุปกรณ์ใหม่' },
+  { id: 'events',    label: 'รายการออกงาน',  short: 'งาน',    icon: 'events',    title: 'รายการออกงาน',      sub: 'จัดของให้ครบก่อนขึ้นรถ' },
+  { id: 'inventory', label: 'คลังอุปกรณ์',   short: 'คลัง',   icon: 'box',       title: 'คลังอุปกรณ์',       sub: 'อุปกรณ์ทุกชิ้นและแท็ก NFC ประจำเครื่อง' },
+  { id: 'logs',      label: 'ประวัติการแตะ', short: 'ประวัติ', icon: 'history',  title: 'ประวัติการแตะ NFC', sub: 'ใครเบิก ใครคืน และเมื่อไหร่' }
+];
+
+const state = {
+  tab: 'dashboard',
+  scanMode: 'auto',
+  selectedEventId: 'EVT-001',
+  search: '', category: 'ALL', status: 'ALL', logFilter: 'ALL',
+  lastScan: null,
+  session: [],
+  nfcActive: false,
+  events: [
+    { id: 'EVT-001', title: 'Chiang Mai Music & Light Fest 2026', venue: 'ลานประเสริฐแลนด์ เชียงใหม่', date: '2026-11-28', lead: 'ช่างต้น (เสียง) และพี่บอย (ไฟ)', targets: { audio: 4, lighting: 6, other: 2 } },
+    { id: 'EVT-002', title: 'งานกาล่าดินเนอร์ โรงแรมแชงกรี-ลา', venue: 'Shangri-La Grand Ballroom', date: '2026-12-02', lead: 'ทีมคุณเอก', targets: { audio: 2, lighting: 4, other: 2 } }
+  ],
+  equipment: [
+    { id: 'EQ-01', nfcUid: 'NFC-04:A1:8B:2C', name: 'L-Acoustics K2 Line Array (ชุดที่ 1)', category: 'ระบบเสียง (Audio)', serial: 'LA-K2-202501', status: 'out', currentEventId: 'EVT-001', note: 'แร็คคู่หน้าเวที ซ้าย', lastUpdated: 'วันนี้ 10:15 น.' },
+    { id: 'EQ-02', nfcUid: 'NFC-04:A1:8B:2D', name: 'L-Acoustics K2 Line Array (ชุดที่ 2)', category: 'ระบบเสียง (Audio)', serial: 'LA-K2-202502', status: 'available', currentEventId: null, note: 'แร็คคู่หน้าเวที ขวา', lastUpdated: 'เมื่อวาน 18:30 น.' },
+    { id: 'EQ-03', nfcUid: 'NFC-04:B9:44:10', name: 'Midas M32 Live + DL32', category: 'ระบบเสียง (Audio)', serial: 'MD-M32-8841', status: 'out', currentEventId: 'EVT-001', note: 'ตู้แร็ค FOH พร้อม Router', lastUpdated: 'วันนี้ 10:18 น.' },
+    { id: 'EQ-04', nfcUid: 'NFC-04:C7:12:9E', name: 'Moving Head Beam 380W (Case A)', category: 'ระบบไฟ (Lighting)', serial: 'BM-380-101', status: 'available', currentEventId: null, note: 'เคสคู่ 2 โคม ชั้นวาง B2', lastUpdated: '2 วันที่แล้ว' },
+    { id: 'EQ-05', nfcUid: 'NFC-04:C7:12:9F', name: 'Moving Head Beam 380W (Case B)', category: 'ระบบไฟ (Lighting)', serial: 'BM-380-102', status: 'out', currentEventId: 'EVT-001', note: 'เคสคู่ 2 โคม ชั้นวาง B2', lastUpdated: 'วันนี้ 10:22 น.' },
+    { id: 'EQ-06', nfcUid: 'NFC-04:D2:55:7A', name: 'GrandMA3 Command Wing XT', category: 'ระบบไฟ (Lighting)', serial: 'MA3-XT-009', status: 'available', currentEventId: null, note: 'ห้องควบคุมอุปกรณ์ไฟ', lastUpdated: '3 วันที่แล้ว' },
+    { id: 'EQ-07', nfcUid: 'NFC-04:E8:31:0F', name: 'จอ LED P3.9 Outdoor (ชุด 1-10)', category: 'ภาพ & จอ LED (Visual)', serial: 'LED-P39-501', status: 'available', currentEventId: null, note: 'แร็ค 10 แผ่น โซน C', lastUpdated: '4 วันที่แล้ว' },
+    { id: 'EQ-08', nfcUid: 'NFC-04:F1:99:3B', name: 'Shure Axient Digital ไมค์ไร้สายคู่', category: 'ระบบเสียง (Audio)', serial: 'SH-AXD-772', status: 'maintenance', currentEventId: null, note: 'ส่งเช็คขั้วเสาอากาศ BNC', lastUpdated: 'เมื่อวาน 14:00 น.' }
+  ],
+  logs: [
+    { id: 'LOG-103', time: 'วันนี้ 10:22 น.', action: 'CHECKOUT', nfcUid: 'NFC-04:C7:12:9F', itemName: 'Moving Head Beam 380W (Case B)', eventTitle: 'Chiang Mai Music & Light Fest 2026', detail: 'แตะ NFC เบิกออกงาน' },
+    { id: 'LOG-102', time: 'วันนี้ 10:18 น.', action: 'CHECKOUT', nfcUid: 'NFC-04:B9:44:10', itemName: 'Midas M32 Live + DL32', eventTitle: 'Chiang Mai Music & Light Fest 2026', detail: 'แตะ NFC เบิกออกงาน' },
+    { id: 'LOG-101', time: 'วันนี้ 10:15 น.', action: 'CHECKOUT', nfcUid: 'NFC-04:A1:8B:2C', itemName: 'L-Acoustics K2 Line Array (ชุดที่ 1)', eventTitle: 'Chiang Mai Music & Light Fest 2026', detail: 'แตะ NFC เบิกออกงาน' }
+  ]
+};
+let soundOn = true, pendingReturnId = null, logSeq = 103;
+const undoStore = {};
+const nfcSupported = 'NDEFReader' in window;
+
+/* =========================================================
+3. HELPERS
+   ========================================================= */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const catInfo = c => CATS[c] || { key: 'other', icon: 'box', label: c };
+const nowLabel = () => { const d = new Date(); return `วันนี้ ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} น.`; };
+const todayStart = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const daysUntil = iso => Math.round((new Date(iso + 'T00:00:00') - todayStart()) / 86400000);
+const dateTH = iso => new Date(iso + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+const todayLabel = () => new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+function greeting() { const h = new Date().getHours(); return h < 12 ? 'สวัสดีตอนเช้า' : h < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น'; }
+function countdown(iso) {
+  const n = daysUntil(iso);
+  if (n === 0) return { text: 'วันนี้', tone: 'bad' };
+  if (n === 1) return { text: 'พรุ่งนี้', tone: 'warn' };
+  if (n < 0) return { text: `ผ่านมา ${-n} วัน`, tone: 'neutral' };
+  return { text: `อีก ${n} วัน`, tone: n <= 7 ? 'warn' : 'neutral' };
+}
+function eventProgress(ev) {
+  const items = state.equipment.filter(e => e.currentEventId === ev.id);
+  const got = { audio: 0, lighting: 0, other: 0 };
+  items.forEach(i => got[catInfo(i.category).key]++);
+  const t = ev.targets;
+  const target = t.audio + t.lighting + t.other;
+  const covered = Math.min(got.audio, t.audio) + Math.min(got.lighting, t.lighting) + Math.min(got.other, t.other);
+  const missing = target - covered;
+  const pct = target ? Math.round(covered / target * 100) : (items.length ? 100 : 0);
+  return { items, got, target, pct, missing };
+}
+const statusPill = s => { const m = STATUS[s]; return `<span class="pill t-${m.t}">${svg(m.icon)}${m.label}</span>`; };
+const catTile = (cat, sm) => { const c = catInfo(cat); return `<span class="tile${sm ? ' sm' : ''}" data-k="${c.key}">${svg(c.icon)}</span>`; };
+function ring(pct) {
+  const r = 28, c = 2 * Math.PI * r;
+  return `<div class="ring${pct >= 100 ? ' done' : ''}" role="img" aria-label="จัดของแล้ว ${pct}%"><svg viewBox="0 0 68 68"><circle class="bg" cx="34" cy="34" r="${r}"/><circle class="fg" cx="34" cy="34" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - pct / 100)).toFixed(1)}"/></svg><b>${pct}%</b></div>`;
+}
+
+/* =========================================================
+4. เสียง / สั่น / TOAST
+   ========================================================= */
+let audioCtx;
+function beep(kind = 'success') {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const t0 = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    let dur = .22;
+    if (kind === 'success') { osc.type = 'sine'; osc.frequency.setValueAtTime(880, t0); osc.frequency.exponentialRampToValueAtTime(1320, t0 + .12); }
+    else if (kind === 'return') { osc.type = 'triangle'; osc.frequency.setValueAtTime(660, t0); osc.frequency.setValueAtTime(990, t0 + .1); dur = .25; }
+    else if (kind === 'info') { osc.type = 'sine'; osc.frequency.setValueAtTime(740, t0); }
+    else { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(220, t0); dur = .3; }
+    gain.gain.setValueAtTime(.14, t0);
+    gain.gain.exponentialRampToValueAtTime(.001, t0 + dur);
+    osc.start(t0); osc.stop(t0 + dur);
+  } catch (e) {}
+}
+function buzz(ms) { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} }
+
+const TOAST = {
+  success:  { t: 'ok',     icon: 'checkCircle' },
+  checkout: { t: 'warn',   icon: 'arrowUpRight' },
+  return:   { t: 'ok',     icon: 'arrowDownLeft' },
+  info:     { t: 'accent', icon: 'nfc' },
+  error:    { t: 'bad',    icon: 'alert' }
+};
+function toast(msg, type = 'info', sub = '', action = null) {
+  const host = $('#toasts');
+  try { host.hidePopover(); host.showPopover(); } catch (e) {}   // ดึงขึ้นมาอยู่เหนือ dialog
+  const m = TOAST[type] || TOAST.info;
+  const el = document.createElement('div');
+  el.className = `toast t-${m.t}`;
+  el.innerHTML = `<div class="ti">${svg(m.icon)}</div>
+    <div class="tb"><p class="tt">${esc(msg)}</p>${sub ? `<p class="ts">${esc(sub)}</p>` : ''}</div>
+    ${action ? `<button class="btn btn-sm btn-tone" data-act>${esc(action.label)}</button>` : ''}`;
+  const dismiss = () => { el.classList.add('out'); setTimeout(() => el.remove(), 260); };
+  if (action) $('[data-act]', el).onclick = () => { action.run(); dismiss(); };
+  host.append(el);
+  while (host.children.length > 3) host.firstElementChild.remove();
+  setTimeout(dismiss, action ? 7000 : 3800);
+}
+
+/* =========================================================
+5. ตรรกะหลัก NFC: เบิกออก / รับคืน / ลงทะเบียน / เลิกทำ
+   ========================================================= */
+function generateUid() {
+  const h = () => Math.floor(Math.random() * 256).toString(16).toUpperCase().padStart(2, '0');
+  let uid;
+  do { uid = `NFC-04:${h()}:${h()}:${h()}`; } while (findByUid(uid));
+  return uid;
+}
+function normalizeUid(v) { v = String(v).trim().toUpperCase(); return v.startsWith('NFC-') ? v : 'NFC-' + v; }
+function findByUid(uid) { const u = normalizeUid(uid); return state.equipment.find(e => e.nfcUid.toUpperCase() === u); }
+const snap = i => ({ status: i.status, currentEventId: i.currentEventId, lastUpdated: i.lastUpdated });
+
+function addLog(action, nfcUid, itemName, eventTitle, detail) {
+  const log = { id: 'LOG-' + (++logSeq), time: nowLabel(), action, nfcUid, itemName, eventTitle, detail, undone: false };
+  state.logs.unshift(log);
+  return log;
+}
+function recordScan(action, item, prev, eventTitle, detail) {
+  const log = addLog(action, item.nfcUid, item.name, eventTitle, detail);
+  if (prev) undoStore[log.id] = { itemId: item.id, prev };
+  state.session.unshift(log.id);
+  state.lastScan = { logId: log.id, action, itemName: item.name, eventTitle, time: log.time };
+  return log;
+}
+
+function tap(uid, mode = state.scanMode) {
+  const item = findByUid(uid);
+  if (!item) {
+    beep('info'); buzz(20);
+    toast('พบแท็ก NFC ใหม่ที่ยังไม่ลงทะเบียน', 'info', 'กรอกข้อมูลอุปกรณ์เพื่อผูกกับแท็กนี้');
+    openEquipDlg(normalizeUid(uid));
+    return;
+  }
+  tapItem(item, mode);
+}
+function tapItem(item, mode) {
+  if (mode === 'register') {
+    beep('info');
+    toast('แท็กนี้ลงทะเบียนไว้แล้ว', 'info', item.name);
+    return;
+  }
+  if (item.status === 'maintenance') {
+    if (mode === 'checkin') { restoreFromMaintenance(item); return; }
+    beep('error'); buzz([40, 40, 40]);
+    toast('เบิกไม่ได้ อุปกรณ์นี้อยู่ระหว่างซ่อม', 'error', item.name, { label: 'ซ่อมเสร็จแล้ว', run: () => restoreFromMaintenance(item) });
+    return;
+  }
+  const eff = mode === 'auto' ? (item.status === 'available' ? 'checkout' : 'checkin') : mode;
+  if (eff === 'checkout') doCheckout(item); else doCheckin(item);
+}
+function act(id, mode) { const it = state.equipment.find(e => e.id === id); if (it) tapItem(it, mode); }
+function checkoutTo(id, evId) { const it = state.equipment.find(e => e.id === id); if (it) doCheckout(it, evId); }
+
+function doCheckout(item, eventId) {
+  if (item.status === 'out') {
+    const ev = state.events.find(e => e.id === item.currentEventId);
+    beep('error'); buzz([40, 40, 40]);
+    toast('อุปกรณ์นี้ถูกเบิกออกงานอยู่แล้ว', 'error', ev ? `อยู่ที่งาน ${ev.title}` : 'อยู่ที่งานอื่น');
+    return;
+  }
+  const ev = state.events.find(e => e.id === (eventId || state.selectedEventId)) || state.events[0];
+  if (!ev) {
+    beep('error');
+    toast('ยังไม่มีรายการออกงาน', 'error', 'สร้างงานก่อน แล้วค่อยเบิกของเข้างาน', { label: 'สร้างงาน', run: openEventDlg });
+    return;
+  }
+  const prev = snap(item);
+  item.status = 'out'; item.currentEventId = ev.id; item.lastUpdated = nowLabel();
+  const log = recordScan('CHECKOUT', item, prev, ev.title, 'แตะ NFC เบิกออกงาน');
+  beep('success'); buzz(30);
+  toast(`เบิกออกงาน: ${item.name}`, 'checkout', `เข้างาน ${ev.title}`, { label: 'เลิกทำ', run: () => undoScan(log.id) });
+  renderApp();
+}
+function doCheckin(item) {
+  if (item.status === 'available') {
+    beep('info');
+    toast('อุปกรณ์นี้อยู่ในคลังแล้ว', 'info', item.name);
+    return;
+  }
+  pendingReturnId = item.id;
+  $('#returnItem').textContent = item.name;
+  $('#dlgReturn').showModal();
+  beep('return');
+}
+function confirmReturn(cond) {
+  const id = pendingReturnId;
+  closeDlg('dlgReturn');
+  const item = state.equipment.find(e => e.id === id);
+  if (!item) return;
+  const ev = state.events.find(e => e.id === item.currentEventId);
+  const title = ev ? ev.title : 'ไม่ระบุงาน';
+  const prev = snap(item);
+  item.currentEventId = null; item.lastUpdated = nowLabel();
+  let log;
+  if (cond === 'normal') {
+    item.status = 'available';
+    log = recordScan('CHECKIN', item, prev, title, 'แตะ NFC คืนเข้าคลัง (สภาพปกติ)');
+    beep('return'); buzz(30);
+    toast(`รับคืนเข้าคลัง: ${item.name}`, 'return', `คืนจากงาน ${title}`, { label: 'เลิกทำ', run: () => undoScan(log.id) });
+  } else {
+    item.status = 'maintenance';
+    log = recordScan('MAINTENANCE', item, prev, title, 'แตะ NFC รับคืน (แจ้งชำรุด ส่งซ่อม)');
+    beep('error'); buzz([40, 40]);
+    toast(`ส่งซ่อม: ${item.name}`, 'error', 'ล็อกไว้ ไม่ให้เบิกออกงานจนกว่าจะซ่อมเสร็จ', { label: 'เลิกทำ', run: () => undoScan(log.id) });
+  }
+  renderApp();
+}
+function restoreFromMaintenance(item) {
+  const prev = snap(item);
+  item.status = 'available'; item.currentEventId = null; item.lastUpdated = nowLabel();
+  const log = recordScan('CHECKIN', item, prev, '-', 'ซ่อมเสร็จแล้ว รับกลับเข้าคลัง');
+  beep('return');
+  toast('รับกลับเข้าคลังแล้ว', 'return', `${item.name} พร้อมใช้งานอีกครั้ง`, { label: 'เลิกทำ', run: () => undoScan(log.id) });
+  renderApp();
+}
+function undoScan(logId) {
+  const u = undoStore[logId];
+  if (!u) return;
+  const item = state.equipment.find(e => e.id === u.itemId);
+  const orig = state.logs.find(l => l.id === logId);
+  if (!item || !orig) return;
+  Object.assign(item, u.prev);
+  orig.undone = true;
+  addLog('UNDO', item.nfcUid, item.name, orig.eventTitle, `ยกเลิกรายการ "${ACTIONS[orig.action].label}"`);
+  delete undoStore[logId];
+  if (state.lastScan && state.lastScan.logId === logId) state.lastScan = null;
+  beep('info');
+  toast('ยกเลิกรายการแล้ว', 'info', item.name);
+  renderApp();
+}
+
+/* ----- Web NFC (Chrome บน Android ผ่าน HTTPS) ----- */
+async function startNfc() {
+  if (!nfcSupported) {
+    toast('เบราว์เซอร์นี้ยังไม่รองรับ Web NFC', 'info', 'ใช้ Chrome บน Android ผ่าน HTTPS หรือลองแตะจากรายการจำลอง');
+    return;
+  }
+  if (state.nfcActive) { toast('ตัวอ่าน NFC เปิดอยู่แล้ว', 'info', 'แตะแท็กที่ด้านหลังมือถือได้เลย'); return; }
+  try {
+    const ndef = new NDEFReader();
+    await ndef.scan();
+    state.nfcActive = true;
+    ndef.onreading = ev => {
+      const sn = (ev.serialNumber || '').toUpperCase();
+      tap(sn ? 'NFC-' + sn : generateUid(), state.tab === 'scan' ? state.scanMode : 'auto');
+    };
+    toast('เปิดตัวอ่าน NFC แล้ว', 'success', 'นำแท็กมาแตะที่ด้านหลังมือถือได้เลย');
+    renderApp();
+  } catch (err) {
+    toast('เปิดตัวอ่าน NFC ไม่สำเร็จ', 'error', err && err.message ? err.message : 'กรุณาอนุญาตสิทธิ์ NFC แล้วลองอีกครั้ง');
+  }
+}
+
+/* =========================================================
+6. DIALOGS & FORMS
+   ========================================================= */
+function openDlg(id) { const d = $('#' + id); if (!d.open) d.showModal(); }
+function closeDlg(id) { const d = $('#' + id); if (d.open) d.close(); }
+document.addEventListener('click', e => { if (e.target instanceof HTMLDialogElement) e.target.close(); });
+$('#dlgReturn').addEventListener('close', () => { pendingReturnId = null; });
+
+function syncUidBadge() {
+  const v = $('#eqUid').value.trim(), b = $('#eqBadge');
+  b.textContent = v ? 'พร้อมผูก' : 'รอแท็ก';
+  b.className = 'pill ' + (v ? 't-ok' : 't-warn');
+}
+function openEquipDlg(uid = '') {
+  const dlg = $('#dlgEquip');
+  if (!dlg.open) { $('#eqUid').form.reset(); dlg.showModal(); }
+  $('#eqUid').value = uid;
+  syncUidBadge();
+  setTimeout(() => (uid ? $('#eqName') : $('#eqUid')).focus(), 50);
+}
+function simulateNewTag() {
+  $('#eqUid').value = generateUid();
+  syncUidBadge();
+  beep('success');
+  toast('อ่านแท็กใหม่สำเร็จ', 'info', $('#eqUid').value);
+}
+function submitEquip(e) {
+  e.preventDefault();
+  const raw = $('#eqUid').value.trim();
+  if (!raw) { beep('error'); toast('ยังไม่ได้แตะแท็ก NFC', 'error', 'แตะแท็กที่ตัวอ่าน หรือกด "จำลองแท็กใหม่"'); return; }
+  const uid = normalizeUid(raw);
+  const dup = findByUid(uid);
+  if (dup) { beep('error'); toast('แท็กนี้ถูกใช้กับอุปกรณ์อื่นแล้ว', 'error', dup.name); return; }
+  const item = {
+    id: 'EQ-' + Date.now().toString(36).toUpperCase(),
+    nfcUid: uid,
+    name: $('#eqName').value.trim(),
+    category: $('#eqCat').value,
+    serial: $('#eqSerial').value.trim() || 'SN-' + Math.floor(1000 + Math.random() * 9000),
+    status: 'available', currentEventId: null,
+    note: $('#eqNote').value.trim() || '-',
+    lastUpdated: nowLabel()
+  };
+  state.equipment.unshift(item);
+  recordScan('REGISTER', item, null, '-', 'ลงทะเบียนอุปกรณ์และผูกแท็ก NFC ใหม่');
+  beep('success'); buzz(30);
+  toast('เพิ่มอุปกรณ์เรียบร้อย', 'success', `${item.name} ผูกกับ ${uid}`);
+  closeDlg('dlgEquip');
+  renderApp();
+}
+function openEventDlg() {
+  $('#evTitle').closest('form').reset();
+  const d = new Date(); d.setDate(d.getDate() + 7);
+  $('#evDate').value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  openDlg('dlgEvent');
+  setTimeout(() => $('#evName').focus(), 50);
+}
+function submitEvent(e) {
+  e.preventDefault();
+  const ev = {
+    id: 'EVT-' + Date.now().toString(36).toUpperCase(),
+    title: $('#evName').value.trim(),
+    venue: $('#evVenue').value.trim(),
+    date: $('#evDate').value,
+    lead: $('#evLead').value.trim() || 'ทีมคลังกลาง',
+    targets: { audio: parseInt($('#evAudio').value) || 0, lighting: parseInt($('#evLight').value) || 0, other: parseInt($('#evOther').value) || 0 }
+  };
+  state.events.unshift(ev);
+  state.selectedEventId = ev.id;
+  beep('success');
+  toast('สร้างรายการออกงานแล้ว', 'success', ev.title);
+  closeDlg('dlgEvent');
+  goTo('events');
+}
+
+/* =========================================================
+7. NAVIGATION & ACTIONS
+   ========================================================= */
+function goTo(tab, push = true) {
+  if (!NAV.some(n => n.id === tab)) tab = 'dashboard';
+  state.tab = tab;
+  if (push) { try { history.pushState({ tab }, '', '#' + tab); } catch (e) {} }
+  renderApp();
+  window.scrollTo({ top: 0 });
+}
+window.addEventListener('popstate', () => goTo(location.hash.slice(1) || 'dashboard', false));
+function goInventory(status) { state.status = status; state.category = 'ALL'; state.search = ''; goTo('inventory'); }
+function openEvent(id) { state.selectedEventId = id; goTo('events'); }
+function startPacking(id) { state.selectedEventId = id; state.scanMode = 'checkout'; goTo('scan'); }
+function selectEvent(id) { state.selectedEventId = id; renderApp(); }
+function setMode(m) { state.scanMode = m; renderApp(); }
+function submitManual(e) {
+  e.preventDefault();
+  const input = $('#manualCode'), raw = input.value.trim();
+  if (!raw) return;
+  input.value = '';
+  const q = raw.toLowerCase();
+  const item = state.equipment.find(i => [i.serial, i.id, i.nfcUid, 'nfc-' + q].some(v => v.toLowerCase() === q));
+  if (item) tapItem(item, state.scanMode); else tap(raw, state.scanMode);
+  const again = $('#manualCode'); if (again) again.focus();
+}
+function toggleSound() { soundOn = !soundOn; renderChrome(); toast(soundOn ? 'เปิดเสียงเตือนแล้ว' : 'ปิดเสียงเตือนแล้ว', 'info'); }
+function toggleTheme() {
+  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try { localStorage.setItem('sp-theme', next); } catch (e) {}
+  renderChrome();
+}
+document.addEventListener('keydown', e => {
+  const tag = (document.activeElement && document.activeElement.tagName) || '';
+  if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(tag) && !document.querySelector('dialog[open]')) {
+    e.preventDefault();
+    goTo('inventory');
+    setTimeout(() => { const s = $('#invSearch'); if (s) s.focus(); }, 0);
+  }
+});
+
+/* =========================================================
+8. RENDER: เมนู / ส่วนหัว
+   ========================================================= */
+function renderChrome() {
+  const maint = state.equipment.filter(e => e.status === 'maintenance').length;
+  const cur = id => state.tab === id ? ' aria-current="page"' : '';
+  const badge = id => id === 'inventory' && maint ? `<span class="nav-badge t-bad" aria-label="ส่งซ่อม ${maint} ชิ้น">${maint}</span>`
+    : id === 'events' ? `<span class="nav-badge">${state.events.length}</span>` : '';
+
+  $('#sideNav').innerHTML = NAV.map(n => `<button class="nav-item"${cur(n.id)} onclick="goTo('${n.id}')">${svg(n.icon)}<span>${n.label}</span>${badge(n.id)}</button>`).join('');
+
+  const order = ['dashboard', 'events', 'scan', 'inventory', 'logs'];
+  $('#tabbar').innerHTML = order.map(id => {
+    const n = NAV.find(x => x.id === id);
+    if (id === 'scan') return `<button class="tab-scan" onclick="goTo('scan')" aria-label="สแกน NFC"${cur(id)}>${svg('scan')}</button>`;
+    return `<button class="tab"${cur(id)} onclick="goTo('${id}')">${svg(n.icon)}<span>${n.short}</span>${id === 'inventory' && maint ? '<i class="tab-dot"></i>' : ''}</button>`;
+  }).join('');
+
+  const live = state.nfcActive, t = live ? 'ok' : nfcSupported ? 'warn' : 'neutral';
+  $('#sideFoot').innerHTML = `<button class="reader t-${t}" onclick="goTo('scan')"><span class="dot"></span><span><b>${live ? 'ตัวอ่าน NFC เปิดอยู่' : nfcSupported ? 'ตัวอ่าน NFC ยังปิดอยู่' : 'โหมดจำลอง'}</b><small>${live ? 'แตะแท็กได้ทุกหน้า' : nfcSupported ? 'เปิดได้ที่หน้าสแกน' : 'อุปกรณ์นี้ไม่มีตัวอ่าน NFC'}</small></span></button>`;
+
+  const page = NAV.find(n => n.id === state.tab);
+  $('#pageTitle').textContent = page.title;
+  $('#pageSub').textContent = state.tab === 'dashboard' ? todayLabel() : page.sub;
+  $('#topScan').hidden = state.tab === 'scan';
+  $('#soundBtn').innerHTML = svg(soundOn ? 'volume' : 'volumeOff');
+  $('#soundBtn').setAttribute('aria-pressed', String(soundOn));
+  $('#themeBtn').innerHTML = svg(document.documentElement.getAttribute('data-theme') === 'dark' ? 'sun' : 'moon');
+}
+
+/* =========================================================
+9. RENDER: ภาพรวม
+   ========================================================= */
+function renderDashboard() {
+  const total = state.equipment.length;
+  const n = { available: 0, out: 0, maintenance: 0 };
+  state.equipment.forEach(e => n[e.status]++);
+  const nextEv = [...state.events].filter(e => daysUntil(e.date) >= 0).sort((a, b) => a.date.localeCompare(b.date))[0] || state.events[0] || null;
+
+  const seg = (k, cls) => n[k] ? `<i class="seg-${cls}" style="flex:${n[k]}"></i>` : '';
+  const stat = (k, t) => `<button class="stat t-${t}" onclick="goInventory('${k}')"><span class="stat-label"><span class="dot"></span>${STATUS[k].label}</span><span class="stat-num">${n[k]}</span><span class="stat-hint">ดูรายการ</span></button>`;
+
+  const hero = `
+  <section class="card lift hero span-8">
+    <div>
+      <p class="muted">${greeting()}</p>
+      <h2 class="hero-title">คลังพร้อมใช้ <span class="num">${n.available}</span> จาก ${total} ชิ้น</h2>
+    </div>
+    <div class="stackbar" role="img" aria-label="พร้อมใช้งาน ${n.available} ออกงาน ${n.out} ส่งซ่อม ${n.maintenance}">${seg('available', 'ok')}${seg('out', 'warn')}${seg('maintenance', 'bad')}</div>
+    <div class="stats">${stat('available', 'ok')}${stat('out', 'warn')}${stat('maintenance', 'bad')}</div>
+    <div class="row wrap">
+      <button class="btn btn-primary" onclick="goTo('scan')">${svg('scan')}เริ่มสแกน</button>
+      <button class="btn" onclick="openEquipDlg()">${svg('plus')}เพิ่มอุปกรณ์ใหม่</button>
+    </div>
+  </section>`;
+
+  let next;
+  if (nextEv) {
+    const p = eventProgress(nextEv), cd = countdown(nextEv.date);
+    next = `
+    <section class="card next span-4">
+      <div class="card-head" style="margin:0"><h3 class="card-title">งานถัดไป</h3><button class="link-btn" onclick="goTo('events')">ดูทุกงาน</button></div>
+      <div class="next-top">
+        ${ring(p.pct)}
+        <div class="grow"><span class="pill t-${cd.tone}">${cd.text}</span><h4>${esc(nextEv.title)}</h4></div>
+      </div>
+      <ul class="meta">
+        <li>${svg('calendar')}<span>${dateTH(nextEv.date)}</span></li>
+        <li>${svg('pin')}<span>${esc(nextEv.venue)}</span></li>
+        <li>${svg('user')}<span>${esc(nextEv.lead)}</span></li>
+      </ul>
+      <p class="muted" style="font-size:14px">${p.missing > 0 ? `จัดของแล้ว ${p.items.length} ชิ้น ยังขาดอีก <b>${p.missing}</b> ชิ้น` : 'จัดของครบตามเป้าแล้ว'}</p>
+      <button class="btn btn-primary btn-block" onclick="startPacking('${nextEv.id}')">${svg('arrowUpRight')}เบิกของเข้างานนี้</button>
+    </section>`;
+  } else {
+    next = `<section class="card next span-4"><h3 class="card-title">งานถัดไป</h3><div class="empty">${svg('calendar')}<b>ยังไม่มีรายการออกงาน</b><span>สร้างงานแรก แล้วเริ่มจัดของได้เลย</span><button class="btn btn-primary btn-sm" onclick="openEventDlg()">สร้างรายการออกงาน</button></div></section>`;
+  }
+
+  const att = [];
+  state.equipment.filter(e => e.status === 'maintenance').forEach(it => att.push(`
+    <div class="row-item">
+      <span class="tile tone t-bad">${svg('wrench')}</span>
+      <div class="grow"><p class="t truncate">${esc(it.name)}</p><p class="s">ส่งซ่อมอยู่ อัปเดต ${esc(it.lastUpdated)}</p></div>
+      <button class="btn btn-sm btn-tone t-ok" onclick="act('${it.id}','checkin')">ซ่อมเสร็จแล้ว</button>
+    </div>`));
+  state.events.forEach(ev => {
+    const p = eventProgress(ev), d = daysUntil(ev.date);
+    if (d >= 0 && d <= 14 && p.missing > 0) att.push(`
+    <div class="row-item">
+      <span class="tile tone t-warn">${svg('events')}</span>
+      <div class="grow"><p class="t truncate">${esc(ev.title)}</p><p class="s">${countdown(ev.date).text} ยังขาด ${p.missing} ชิ้น</p></div>
+      <button class="btn btn-sm" onclick="openEvent('${ev.id}')">จัดของ</button>
+    </div>`);
+  });
+  const attention = `
+  <section class="card span-5">
+    <div class="card-head"><h3 class="card-title">ต้องดำเนินการ</h3>${att.length ? `<span class="pill t-warn">${att.length} เรื่อง</span>` : ''}</div>
+    ${att.length ? `<div class="list">${att.join('')}</div>` : `<div class="empty">${svg('checkCircle')}<b>ไม่มีเรื่องค้าง</b><span>ทุกอย่างเรียบร้อยดี</span></div>`}
+  </section>`;
+
+  const recent = `
+  <section class="card span-7">
+    <div class="card-head"><h3 class="card-title">แตะล่าสุด</h3><button class="link-btn" onclick="goTo('logs')">ดูประวัติทั้งหมด</button></div>
+    <div class="acts">${state.logs.slice(0, 6).map(l => {
+      const a = ACTIONS[l.action];
+      return `<div class="act t-${a.t}"><span class="tile sm tone">${svg(a.icon)}</span>
+        <div style="min-width:0"><p class="t truncate${l.undone ? ' struck' : ''}">${esc(l.itemName)}</p><p class="s truncate">${esc(a.label)}${l.eventTitle && l.eventTitle !== '-' ? ' ' + esc(l.eventTitle) : ''}</p></div>
+        <span class="when">${esc(l.time)}</span></div>`;
+    }).join('')}</div>
+  </section>`;
+
+  return `<div class="bento">${hero}${next}${attention}${recent}</div>`;
+}
+
+/* =========================================================
+10. RENDER: สแกน
+   ========================================================= */
+function lastScanHtml() {
+  const s = state.lastScan;
+  if (!s) return `<div class="result empty-r">${svg('nfc')}<div><b>พร้อมสแกน</b><p class="s">ผลการแตะล่าสุดจะแสดงตรงนี้</p></div></div>`;
+  const a = ACTIONS[s.action];
+  const canUndo = !!undoStore[s.logId];
+  return `<div class="result t-${a.t}" role="status">
+    <span class="rt">${svg(a.icon)}</span>
+    <div class="grow"><b>${a.done}</b><p class="n truncate">${esc(s.itemName)}</p><p class="s">${s.eventTitle && s.eventTitle !== '-' ? esc(s.eventTitle) + ' ' : ''}${esc(s.time)}</p></div>
+    ${canUndo ? `<button class="btn btn-sm" onclick="undoScan('${s.logId}')">${svg('undo')}เลิกทำ</button>` : ''}
+  </div>`;
+}
+function renderScan() {
+  const m = state.scanMode;
+  const showTarget = m === 'checkout' || m === 'auto';
+  const sessLogs = state.session.map(id => state.logs.find(l => l.id === id)).filter(Boolean);
+  const outN = sessLogs.filter(l => l.action === 'CHECKOUT' && !l.undone).length;
+  const inN = sessLogs.filter(l => (l.action === 'CHECKIN' || l.action === 'MAINTENANCE') && !l.undone).length;
+  const hint = it => it.status === 'maintenance' ? 'ส่งซ่อมอยู่'
+    : m === 'register' ? 'ลงทะเบียนแล้ว'
+    : m === 'checkout' ? (it.status === 'available' ? 'แตะเพื่อเบิกออก' : 'ออกงานอยู่')
+    : m === 'checkin' ? (it.status === 'out' ? 'แตะเพื่อรับคืน' : 'อยู่ในคลัง')
+    : (it.status === 'available' ? 'แตะเพื่อเบิกออก' : 'แตะเพื่อรับคืน');
+
+  const live = state.nfcActive
+    ? '<b>กำลังรอแท็ก</b> นำแท็กมาแตะที่ด้านหลังมือถือได้เลย'
+    : nfcSupported ? 'กดปุ่มกลางเพื่อเปิดตัวอ่าน NFC ของมือถือเครื่องนี้'
+    : 'เครื่องนี้ไม่มีตัวอ่าน NFC ลองแตะจากรายการจำลองด้านขวา';
+
+  return `
+  <div class="scan-grid">
+    <section class="card lift scanner" data-mode="${m}" data-live="${state.nfcActive}">
+      <div class="seg" role="group" aria-label="โหมดสแกน">
+        ${Object.keys(MODES).map(k => `<button aria-pressed="${k === m}" onclick="setMode('${k}')">${MODES[k].label}</button>`).join('')}
+      </div>
+      <p class="mode-desc">${MODES[m].desc}</p>
+      ${showTarget ? `<div class="target"><span>${svg('truck')}เบิกเข้างาน</span>
+        <select class="select" onchange="selectEvent(this.value)" aria-label="งานปลายทางที่เบิกของเข้า">
+          ${state.events.length ? state.events.map(ev => `<option value="${esc(ev.id)}" ${ev.id === state.selectedEventId ? 'selected' : ''}>${esc(ev.title)}</option>`).join('') : '<option>ยังไม่มีรายการออกงาน</option>'}
+        </select></div>` : ''}
+      <div>
+        <div class="pulse">
+          <span class="ring-w"></span><span class="ring-w"></span><span class="ring-w"></span>
+          <button class="pulse-btn" onclick="startNfc()" aria-label="เปิดตัวอ่าน NFC">${svg('nfc')}</button>
+        </div>
+        <p class="live-line">${live}</p>
+      </div>
+      ${lastScanHtml()}
+    </section>
+
+    <div class="scan-side">
+      <section class="card">
+        <div class="card-head"><h3 class="card-title">รอบนี้</h3>${sessLogs.length ? '' : '<span class="faint" style="font-size:13px">ยังไม่มีการแตะ</span>'}</div>
+        <div class="tally"><div><span class="num">${outN}</span><small>เบิกออก</small></div><div><span class="num">${inN}</span><small>รับคืน</small></div></div>
+        ${sessLogs.length ? `<div class="acts">${sessLogs.slice(0, 5).map(l => { const a = ACTIONS[l.action]; return `
+          <div class="act t-${a.t}"><span class="tile sm tone">${svg(a.icon)}</span>
+          <div style="min-width:0"><p class="t truncate${l.undone ? ' struck' : ''}">${esc(l.itemName)}</p><p class="s truncate">${a.label}${l.undone ? ' (ยกเลิกแล้ว)' : ''}</p></div>
+          <span class="when">${esc(l.time.replace('วันนี้ ', ''))}</span></div>`; }).join('')}</div>` : ''}
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h3 class="card-title">จำลองการแตะ</h3>
+          <button class="btn btn-sm" onclick="tap(generateUid())">${svg('tag')}แท็กเปล่า</button></div>
+        <form class="manual" onsubmit="submitManual(event)">
+          <input class="input mono" id="manualCode" placeholder="พิมพ์หรือยิงรหัสแท็ก / Serial" aria-label="รหัสแท็กหรือ Serial" autocomplete="off">
+          <button class="btn btn-icon" aria-label="ยืนยันรหัส">${svg('check')}</button>
+        </form>
+        <div class="sim" data-keep="sim">
+          ${state.equipment.map(it => `
+            <button class="row-item" onclick="tapItem(state.equipment.find(e=>e.id==='${it.id}'), state.scanMode)">
+              ${catTile(it.category, true)}
+              <div class="grow"><p class="t truncate">${esc(it.name)}</p><p class="s">${hint(it)}</p></div>
+              ${statusPill(it.status)}
+            </button>`).join('')}
+        </div>
+      </section>
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+11. RENDER: รายการออกงาน
+   ========================================================= */
+function renderEvents() {
+  const ev = state.events.find(e => e.id === state.selectedEventId) || state.events[0];
+  if (!ev) {
+    return `<div class="empty" style="padding:56px 18px">${svg('events')}<b>ยังไม่มีรายการออกงาน</b><span>สร้างงานแรกเพื่อเริ่มจัดของและเช็คยอด</span><button class="btn btn-primary" onclick="openEventDlg()">${svg('plus')}สร้างรายการออกงาน</button></div>`;
+  }
+  const list = state.events.map(e => {
+    const p = eventProgress(e), cd = countdown(e.date);
+    return `<button class="ev" aria-pressed="${e.id === ev.id}" onclick="selectEvent('${e.id}')">
+      <div class="row" style="justify-content:space-between"><span class="pill t-${cd.tone}">${cd.text}</span><span class="faint" style="font-size:13px;font-weight:600">${p.pct}%</span></div>
+      <p class="t">${esc(e.title)}</p>
+      <div class="meter ${p.pct >= 100 ? 'done' : ''}"><i style="width:${p.pct}%"></i></div>
+      <p class="s">${dateTH(e.date)}</p>
+    </button>`;
+  }).join('');
+
+  const p = eventProgress(ev), cd = countdown(ev.date);
+  const cats = [
+    { k: 'audio', label: 'ระบบเสียง', g: p.got.audio, t: ev.targets.audio },
+    { k: 'lighting', label: 'ระบบไฟ', g: p.got.lighting, t: ev.targets.lighting },
+    { k: 'other', label: 'ภาพ โครงสร้าง สาย', g: p.got.other, t: ev.targets.other }
+  ];
+  const addable = state.equipment.filter(e => e.status === 'available');
+
+  const packed = p.items.length ? `<div class="list">${p.items.map(it => `
+      <div class="row-item">${catTile(it.category, true)}
+        <div class="grow"><p class="t truncate">${esc(it.name)}</p><p class="s"><span class="mono">${esc(it.nfcUid)}</span></p></div>
+        <button class="btn btn-sm btn-tone t-ok" onclick="act('${it.id}','checkin')">${svg('arrowDownLeft')}คืน</button>
+      </div>`).join('')}</div>`
+    : `<div class="empty">${svg('box')}<b>ยังไม่มีของในงานนี้</b><span>แตะ NFC หรือกดเพิ่มจากรายการ "พร้อมเบิก"</span></div>`;
+
+  const avail = addable.length ? `<div class="list">${addable.map(it => `
+      <div class="row-item">${catTile(it.category, true)}
+        <div class="grow"><p class="t truncate">${esc(it.name)}</p><p class="s truncate">${esc(it.note)}</p></div>
+        <button class="btn btn-sm btn-tone t-warn" onclick="checkoutTo('${it.id}','${ev.id}')">${svg('plus')}เบิก</button>
+      </div>`).join('')}</div>`
+    : `<div class="empty">${svg('box')}<b>ไม่มีของพร้อมเบิกในคลัง</b></div>`;
+
+  return `
+  <div class="split">
+    <div class="ev-col">
+      <button class="btn btn-primary btn-block" onclick="openEventDlg()">${svg('plus')}สร้างรายการออกงาน</button>
+      <div class="ev-list">${list}</div>
+    </div>
+    <div class="ev-detail">
+      <section class="card lift">
+        <div class="ev-head">
+          <div class="grow" style="min-width:240px">
+            <span class="pill t-${cd.tone}">${cd.text}</span>
+            <h2>${esc(ev.title)}</h2>
+            <ul class="meta">
+              <li>${svg('calendar')}<span>${dateTH(ev.date)}</span></li>
+              <li>${svg('pin')}<span>${esc(ev.venue)}</span></li>
+              <li>${svg('user')}<span>${esc(ev.lead)}</span></li>
+            </ul>
+          </div>
+          <div class="row" style="gap:16px">
+            ${ring(p.pct)}
+            <div><p class="t" style="font-weight:600">${p.missing > 0 ? `ขาดอีก ${p.missing} ชิ้น` : 'ครบตามเป้า'}</p><p class="s faint" style="font-size:13px">เบิกแล้ว ${p.items.length} จาก ${p.target}</p></div>
+          </div>
+        </div>
+        <div class="quota">${cats.map(c => `
+          <div><div class="q-top"><span>${c.label}</span><b>${c.g}/${c.t}</b></div>
+          <div class="meter ${c.k} ${c.t && c.g >= c.t ? 'done' : ''}"><i style="width:${c.t ? Math.min(100, c.g / c.t * 100) : 100}%"></i></div></div>`).join('')}</div>
+        <div style="margin-top:20px"><button class="btn btn-primary" onclick="startPacking('${ev.id}')">${svg('scan')}สแกนเบิกของเข้างานนี้</button></div>
+      </section>
+      <div class="two">
+        <section class="card"><div class="card-head"><h3 class="card-title">เบิกแล้ว <span class="pill t-neutral">${p.items.length}</span></h3></div>${packed}</section>
+        <section class="card"><div class="card-head"><h3 class="card-title">พร้อมเบิกจากคลัง <span class="pill t-neutral">${addable.length}</span></h3></div>${avail}</section>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* =========================================================
+12. RENDER: คลังอุปกรณ์
+   ========================================================= */
+function filteredEquipment() {
+  const q = state.search.trim().toLowerCase();
+  return state.equipment.filter(i =>
+    (!q || [i.name, i.nfcUid, i.serial, i.note].some(v => String(v).toLowerCase().includes(q))) &&
+    (state.category === 'ALL' || i.category === state.category) &&
+    (state.status === 'ALL' || i.status === state.status));
+}
+function itemCard(it) {
+  const ev = it.currentEventId ? state.events.find(e => e.id === it.currentEventId) : null;
+  const btn = it.status === 'available'
+    ? `<button class="btn btn-tone t-warn btn-block" onclick="act('${it.id}','checkout')">${svg('arrowUpRight')}เบิกออกงาน</button>`
+    : it.status === 'out'
+    ? `<button class="btn btn-tone t-ok btn-block" onclick="act('${it.id}','checkin')">${svg('arrowDownLeft')}รับคืนเข้าคลัง</button>`
+    : `<button class="btn btn-block" onclick="act('${it.id}','checkin')">${svg('check')}ซ่อมเสร็จแล้ว</button>`;
+  return `<article class="item">
+    <div class="row" style="align-items:flex-start">
+      ${catTile(it.category)}
+      <div class="grow"><h3>${esc(it.name)}</h3><p class="sub">${esc(catInfo(it.category).label)}</p></div>
+    </div>
+    <div class="row wrap" style="gap:8px">${statusPill(it.status)}<span class="uid">${svg('nfc')}${esc(it.nfcUid)}</span></div>
+    <p class="sub" style="margin:0">Serial <span class="mono">${esc(it.serial)}</span>${it.note && it.note !== '-' ? ` ที่เก็บ ${esc(it.note)}` : ''}<br>อัปเดต ${esc(it.lastUpdated)}</p>
+    <div class="foot">
+      ${ev ? `<div class="at">${svg('truck')}<span class="truncate">อยู่ที่งาน ${esc(ev.title)}</span></div>` : ''}
+      ${btn}
+    </div>
+  </article>`;
+}
+function invResultsHtml() {
+  const list = filteredEquipment();
+  return list.length ? list.map(itemCard).join('') : `<div class="empty" style="grid-column:1/-1;padding:44px 18px">${svg('search')}<b>ไม่พบอุปกรณ์ที่ตรงกับตัวกรอง</b><span>ลองเปลี่ยนคำค้นหา หรือล้างตัวกรองด้านบน</span><button class="btn btn-sm" onclick="state.search='';state.category='ALL';state.status='ALL';renderApp()">ล้างตัวกรอง</button></div>`;
+}
+function onInvSearch(v) { state.search = v; $('#invResults').innerHTML = invResultsHtml(); }
+function renderInventory() {
+  const c = { ALL: state.equipment.length, available: 0, out: 0, maintenance: 0 };
+  state.equipment.forEach(e => c[e.status]++);
+  const chip = (k, label) => `<button class="chip" aria-pressed="${state.status === k}" onclick="state.status='${k}';renderApp()">${label}<span class="n">${c[k]}</span></button>`;
+  return `
+  <div class="toolbar">
+    <div class="controls">
+      <div class="search">${svg('search')}<input class="input" id="invSearch" type="search" value="${esc(state.search)}" oninput="onInvSearch(this.value)" placeholder="ค้นหาชื่อ รหัส NFC หรือ Serial  ( กด / )" aria-label="ค้นหาอุปกรณ์"></div>
+      <select class="select" onchange="state.category=this.value;renderApp()" aria-label="กรองตามหมวดหมู่">
+        <option value="ALL">ทุกหมวดหมู่</option>
+        ${Object.keys(CATS).map(k => `<option value="${esc(k)}" ${state.category === k ? 'selected' : ''}>${esc(k)}</option>`).join('')}
+      </select>
+      <select class="select" onchange="selectEvent(this.value)" aria-label="งานปลายทางที่เบิกของเข้า" ${state.events.length ? '' : 'disabled'}>
+        ${state.events.length ? state.events.map(ev => `<option value="${esc(ev.id)}" ${ev.id === state.selectedEventId ? 'selected' : ''}>เบิกเข้า: ${esc(ev.title)}</option>`).join('') : '<option>ยังไม่มีรายการออกงาน</option>'}
+      </select>
+      <button class="btn btn-primary" onclick="openEquipDlg()">${svg('plus')}เพิ่มอุปกรณ์</button>
+    </div>
+    <div class="chips" role="group" aria-label="กรองตามสถานะ">
+      ${chip('ALL', 'ทั้งหมด')}${chip('available', 'พร้อมใช้งาน')}${chip('out', 'ออกงาน')}${chip('maintenance', 'ส่งซ่อม')}
+    </div>
+  </div>
+  <div class="grid-cards" id="invResults">${invResultsHtml()}</div>`;
+}
+
+/* =========================================================
+13. RENDER: ประวัติ
+   ========================================================= */
+function renderLogs() {
+  const f = state.logFilter;
+  const filters = [['ALL', 'ทั้งหมด'], ['CHECKOUT', 'เบิกออก'], ['CHECKIN', 'รับคืน'], ['REGISTER', 'ผูกแท็กใหม่'], ['MAINTENANCE', 'ส่งซ่อม']];
+  const rows = state.logs.filter(l => f === 'ALL' || l.action === f);
+  return `
+  <div class="toolbar">
+    <div class="chips" role="group" aria-label="กรองตามประเภท">
+      ${filters.map(([k, label]) => `<button class="chip" aria-pressed="${f === k}" onclick="state.logFilter='${k}';renderApp()">${label}</button>`).join('')}
+    </div>
+  </div>
+  <section class="card" style="padding-top:10px;padding-bottom:10px">
+    ${rows.length ? `<div class="logs">${rows.map(l => {
+      const a = ACTIONS[l.action];
+      return `<div class="log t-${a.t}">
+        <span class="s faint" style="white-space:nowrap">${esc(l.time)}</span>
+        <span><span class="pill">${svg(a.icon)}${a.label}</span></span>
+        <div style="min-width:0"><p class="t${l.undone ? ' struck' : ''}">${esc(l.itemName)}${l.undone ? ' <span class="pill t-neutral" style="margin-left:6px">ยกเลิกแล้ว</span>' : ''}</p><p class="s"><span class="uid">${esc(l.nfcUid)}</span></p></div>
+        <p class="s" style="font-size:13.5px;color:var(--text-2)">${l.eventTitle && l.eventTitle !== '-' ? esc(l.eventTitle) : esc(l.detail)}</p>
+      </div>`;
+    }).join('')}</div>` : `<div class="empty" style="margin:12px 0">${svg('history')}<b>ยังไม่มีรายการในหมวดนี้</b></div>`}
+  </section>`;
+}
+
+/* =========================================================
+14. MASTER RENDER & INIT
+   ========================================================= */
+function renderPage() {
+  const host = $('#appContent');
+  const keep = [...host.querySelectorAll('[data-keep]')].map(el => [el.dataset.keep, el.scrollTop]);
+  const views = { dashboard: renderDashboard, scan: renderScan, events: renderEvents, inventory: renderInventory, logs: renderLogs };
+  host.innerHTML = views[state.tab]();
+  keep.forEach(([k, t]) => { const el = host.querySelector(`[data-keep="${k}"]`); if (el) el.scrollTop = t; });
+}
+function renderApp() { renderChrome(); renderPage(); }
+
+(function init() {
+  document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = svg(el.dataset.icon); });
+  $('#eqCat').innerHTML = Object.keys(CATS).map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join('');
+  try { $('#toasts').showPopover(); } catch (e) {}
+  const first = location.hash.slice(1);
+  state.tab = NAV.some(n => n.id === first) ? first : 'dashboard';
+  renderApp();
+})();
+</script>
+</body>
+</html>
